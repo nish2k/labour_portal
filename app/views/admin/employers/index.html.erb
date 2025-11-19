@@ -1,0 +1,156 @@
+<!-- app/views/admin/employers/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Management</div>
+        <h2 class="page-title">Employers</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Filter Tabs -->
+    <div class="card">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+          <li class="nav-item">
+            <%= link_to admin_employers_path, class: "nav-link #{params[:status].blank? ? 'active' : ''}" do %>
+              All Employers
+              <span class="badge bg-secondary-lt ms-2"><%= Employer.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_employers_path(status: 'pending'), class: "nav-link #{params[:status] == 'pending' ? 'active' : ''}" do %>
+              Pending
+              <span class="badge bg-yellow-lt ms-2"><%= Employer.pending.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_employers_path(status: 'approved'), class: "nav-link #{params[:status] == 'approved' ? 'active' : ''}" do %>
+              Approved
+              <span class="badge bg-green-lt ms-2"><%= Employer.approved.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_employers_path(status: 'rejected'), class: "nav-link #{params[:status] == 'rejected' ? 'active' : ''}" do %>
+              Rejected
+              <span class="badge bg-red-lt ms-2"><%= Employer.where(approval_status: :rejected).count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_employers_path(status: 'suspended'), class: "nav-link #{params[:status] == 'suspended' ? 'active' : ''}" do %>
+              Suspended
+              <span class="badge bg-orange-lt ms-2"><%= Employer.where(approval_status: :suspended).count %></span>
+            <% end %>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card-body">
+        <!-- Search -->
+        <%= form_with url: admin_employers_path, method: :get, class: 'mb-3' do |f| %>
+          <div class="input-group">
+            <%= f.text_field :search, value: params[:search], class: 'form-control', placeholder: 'Search by company name, email, or registration number...' %>
+            <%= f.hidden_field :status, value: params[:status] %>
+            <button class="btn btn-primary" type="submit">
+              <i class="ti ti-search"></i> Search
+            </button>
+          </div>
+        <% end %>
+
+        <!-- Results Count -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-secondary">
+            Showing <%= @employers.offset_value + 1 %>-<%= [@employers.offset_value + @employers.limit_value, @employers.total_count].min %> of <%= @employers.total_count %> employers
+          </div>
+        </div>
+
+        <!-- Table -->
+        <% if @employers.any? %>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table table-striped">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Contact</th>
+                  <th>Industry</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th>Approved By</th>
+                  <th class="w-1"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @employers.each do |employer| %>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <span class="avatar avatar-sm bg-primary text-white me-2">
+                          <%= employer.company_name[0].upcase %>
+                        </span>
+                        <div>
+                          <strong><%= employer.company_name %></strong>
+                          <% if employer.registration_number.present? %>
+                            <div class="small text-secondary"><%= employer.registration_number %></div>
+                          <% end %>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div><%= employer.email %></div>
+                      <div class="small text-secondary"><%= employer.phone %></div>
+                    </td>
+                    <td><%= employer.industry || 'N/A' %></td>
+                    <td>
+                      <% case employer.approval_status %>
+                      <% when 'pending' %>
+                        <span class="badge bg-yellow-lt">Pending</span>
+                      <% when 'approved' %>
+                        <span class="badge bg-green-lt">Approved</span>
+                      <% when 'rejected' %>
+                        <span class="badge bg-red-lt">Rejected</span>
+                      <% when 'suspended' %>
+                        <span class="badge bg-orange-lt">Suspended</span>
+                      <% end %>
+                    </td>
+                    <td class="text-secondary">
+                      <%= time_ago_in_words(employer.created_at) %> ago
+                    </td>
+                    <td class="text-secondary">
+                      <%= employer.approved_by&.full_name || '-' %>
+                    </td>
+                    <td>
+                      <%= link_to admin_employer_path(employer), class: 'btn btn-sm btn-primary' do %>
+                        <i class="ti ti-eye"></i> View
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <% if @employers.total_pages > 1 %>
+            <div class="card-footer d-flex align-items-center">
+              <%= paginate @employers %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="empty">
+            <div class="empty-icon">
+              <i class="ti ti-inbox"></i>
+            </div>
+            <p class="empty-title">No employers found</p>
+            <p class="empty-subtitle text-secondary">
+              Try adjusting your filters or search query.
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+<!-- app/views/pages/home.html.erb -->
+<div class="page page-center">
+  <div class="container container-tight py-4">
+    <div class="text-center mb-4">
+      <a href="." class="navbar-brand navbar-brand-autodark">
+        <span class="avatar avatar-xl bg-primary text-white">LD</span>
+      </a>
+    </div>
+    
+    <div class="card card-md">
+      <div class="card-body text-center py-4 p-sm-5">
+        <h1 class="mt-3">Labour Department Portal</h1>
+        <p class="text-secondary">Government of Montserrat</p>
+        
+        <hr class="my-4">
+        
+        <h3 class="mb-3">Welcome</h3>
+        <p class="text-secondary">
+          This portal provides online services for work permit applications and labour department services in Montserrat.
+        </p>
+        
+        <div class="row g-2 my-4">
+          <div class="col-12 col-sm-6">
+            <%= link_to new_user_session_path, class: 'btn btn-primary w-100' do %>
+              <i class="ti ti-login me-2"></i>
+              Sign In
+            <% end %>
+          </div>
+          <div class="col-12 col-sm-6">
+			  <%= link_to select_registration_type_path, class: 'btn btn-outline-primary w-100' do %>
+			    <i class="ti ti-user-plus me-2"></i>
+			    Register
+			  <% end %>
+		   </div>
+        </div>
+        
+        <div class="text-center text-secondary mt-4">
+          <small>
+            <strong>Employers:</strong> Register to submit work permit applications<br>
+            <strong>Self-Employed:</strong> Register to apply for work permits<br>
+            <strong>Admin:</strong> Use your government credentials to sign in
+          </small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row align-items-center mt-4">
+      <div class="col-4 col-md-4">
+        <div class="card card-sm">
+          <div class="card-body text-center">
+            <div class="text-secondary mb-2">
+              <i class="ti ti-building" style="font-size: 2rem;"></i>
+            </div>
+            <h3 class="mb-0">Employers</h3>
+            <small class="text-secondary">Submit work permits</small>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-4 col-md-4">
+        <div class="card card-sm">
+          <div class="card-body text-center">
+            <div class="text-secondary mb-2">
+              <i class="ti ti-user" style="font-size: 2rem;"></i>
+            </div>
+            <h3 class="mb-0">Self-Employed</h3>
+            <small class="text-secondary">Apply for permits</small>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-4 col-md-4">
+        <div class="card card-sm">
+          <div class="card-body text-center">
+            <div class="text-secondary mb-2">
+              <i class="ti ti-shield-check" style="font-size: 2rem;"></i>
+            </div>
+            <h3 class="mb-0">Government</h3>
+            <small class="text-secondary">Manage applications</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="text-center text-secondary mt-4">
+      <small>
+        © <%= Date.current.year %> Government of Montserrat. All rights reserved.
+      </small>
+    </div>
+  </div>
+</div>
+
+<style>
+  .page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .page-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>

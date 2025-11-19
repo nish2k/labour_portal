@@ -1,0 +1,98 @@
+<!-- app/views/devise/registrations/new.html.erb -->
+<% content_for :title, "Register - Labour Department" %>
+
+<div class="text-center mb-4 pt-5">
+  <a href="/" class="navbar-brand navbar-brand-autodark pt-5">
+    <span class="avatar avatar-xl bg-primary text-white">LD</span>
+  </a>
+  <h2 class="mt-3">Labour Department Portal</h2>
+  <p class="text-secondary">Create your account</p>
+</div>
+
+<div class="card card-md container-tight">
+  <div class="card-body">
+    <h2 class="h2 text-center mb-4">
+      <% if params[:type] == 'self_employed' %>
+        <i class="ti ti-user text-primary me-2"></i>
+        Register as Self-Employed
+      <% else %>
+        <i class="ti ti-building text-primary me-2"></i>
+        Register as Employer
+      <% end %>
+    </h2>
+
+    <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), data: { turbo: false }) do |f| %>
+      <%= f.error_notification %>
+
+      <%= f.hidden_field :type, value: params[:type] == 'self_employed' ? 'SelfEmployed' : 'Employer' %>
+
+      <%= f.input :email,
+                  required: true,
+                  autofocus: true,
+                  placeholder: 'your@email.com',
+                  input_html: { autocomplete: 'email' } %>
+
+      <% if params[:type] == 'self_employed' %>
+        <!-- Self-Employed Fields -->
+        <%= f.input :full_name,
+                    required: true,
+                    placeholder: 'Your full name' %>
+
+        <%= f.input :national_id,
+                    label: 'National ID',
+                    placeholder: 'NAT-MS-XXX',
+                    hint: 'Optional - can be provided later' %>
+
+        <%= f.input :business_type,
+                    placeholder: 'e.g., Consulting, Design, Construction',
+                    hint: 'Type of business or service you provide' %>
+
+      <% else %>
+        <!-- Employer Fields -->
+        <%= f.input :company_name,
+                    required: true,
+                    placeholder: 'Your company name' %>
+
+        <%= f.input :registration_number,
+                    label: 'Business Registration Number',
+                    placeholder: 'REG-XXXX-XXX',
+                    hint: 'Optional - can be provided later' %>
+
+        <%= f.input :industry,
+                    collection: ['Technology', 'Construction', 'Tourism', 'Healthcare', 'Education', 'Finance', 'Retail', 'Manufacturing', 'Agriculture', 'Other'],
+                    prompt: 'Select industry',
+                    hint: 'Select the industry your business operates in' %>
+      <% end %>
+
+      <!-- Common Fields -->
+      <%= f.input :phone,
+                  label: 'Phone Number',
+                  required: true,
+                  placeholder: '664-491-XXXX',
+                  hint: 'Include country code if outside Montserrat' %>
+
+      <%= f.input :country,
+                  input_html: { value: 'Montserrat' },
+                  placeholder: 'Country' %>
+
+      <%= f.input :password,
+                  required: true,
+                  placeholder: 'Choose a strong password',
+                  hint: ("Minimum #{@minimum_password_length} characters" if @minimum_password_length),
+                  input_html: { autocomplete: 'new-password' } %>
+
+      <%= f.input :password_confirmation,
+                  required: true,
+                  placeholder: 'Re-enter your password',
+                  input_html: { autocomplete: 'new-password' } %>
+
+      <div class="form-footer">
+        <%= f.button :submit, "Create Account", class: 'btn btn-primary w-100' %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="text-center text-secondary mt-3">
+  Already have an account? <%= link_to "Sign in", new_session_path(resource_name) %>
+</div>

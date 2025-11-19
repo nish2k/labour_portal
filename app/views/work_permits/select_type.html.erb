@@ -1,0 +1,141 @@
+<div class="page-header">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Select Work Permit Type</h2>
+        <div class="text-secondary mt-1">
+          Choose the type of work permit you want to apply for
+        </div>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <%= link_to work_permits_path, class: "btn" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></svg>
+          Back to List
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Initial Permit -->
+      <div class="col-md-4">
+        <div class="card card-link">
+          <%= link_to new_work_permit_path(permit_type: 'initial'), class: "text-decoration-none" do %>
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-lg text-primary" width="48" height="48" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+                  <path d="M12 11l0 6" />
+                  <path d="M9 14l6 0" />
+                </svg>
+              </div>
+              <h3 class="card-title mb-1">Initial Work Permit</h3>
+              <p class="text-secondary mb-0">
+                Apply for a new work permit for the first time
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Renewal Permit -->
+      <div class="col-md-4">
+        <div class="card card-link">
+          <%= link_to select_permit_for_renewal_work_permits_path, class: "text-decoration-none" do %>
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-lg text-success" width="48" height="48" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+                  <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+                </svg>
+              </div>
+              <h3 class="card-title mb-1">Renewal</h3>
+              <p class="text-secondary mb-0">
+                Renew an existing work permit that is expiring
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Replacement Permit -->
+      <div class="col-md-4">
+        <div class="card card-link">
+          <%= link_to new_work_permit_path(permit_type: 'replacement'), class: "text-decoration-none" do %>
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-lg text-warning" width="48" height="48" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                  <path d="M6 21v-2a4 4 0 0 1 4 -4h3.5" />
+                  <path d="M22 22l-5 -5" />
+                  <path d="M17 22l5 -5" />
+                </svg>
+              </div>
+              <h3 class="card-title mb-1">Replacement</h3>
+              <p class="text-secondary mb-0">
+                Replace a lost, damaged, or expired work permit
+              </p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Information Card -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Work Permit Types</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <h4 class="mb-2">Initial Work Permit</h4>
+                <p class="text-secondary">
+                  For workers who have never had a work permit in Montserrat. This is your first application for authorization to work in Montserrat.
+                </p>
+                <ul class="text-secondary">
+                  <li>First-time workers</li>
+                  <li>New job positions</li>
+                  <li>Standard processing time</li>
+                </ul>
+              </div>
+              
+              <div class="col-md-4">
+                <h4 class="mb-2">Renewal</h4>
+                <p class="text-secondary">
+                  For workers whose existing work permit is expiring or has recently expired. You must have a valid or recently valid permit to qualify for renewal.
+                </p>
+                <ul class="text-secondary">
+                  <li>Existing permit holders</li>
+                  <li>Same job continuation</li>
+                  <li>Faster processing</li>
+                </ul>
+              </div>
+              
+              <div class="col-md-4">
+                <h4 class="mb-2">Replacement</h4>
+                <p class="text-secondary">
+                  For workers who need to replace their current permit due to loss, damage, or changes in personal information (name change, new passport, etc.).
+                </p>
+                <ul class="text-secondary">
+                  <li>Lost or damaged permits</li>
+                  <li>Name/passport changes</li>
+                  <li>Quick replacement</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<!-- app/views/admin/admins/_role_select.html.erb -->
+<div class="mb-3">
+  <label class="form-label required" for="admin_role">Role</label>
+  <select class="form-select" required="required" name="admin[role]" id="admin_role">
+    <option value="">Select role</option>
+    <% role_options.each do |label, value| %>
+      <option value="<%= value %>"><%= label %></option>
+    <% end %>
+  </select>
+  <% if role_options.any? { |_, v| v.include?('labour') } %>
+    <small class="form-hint">Labour-specific roles for Labour Department</small>
+  <% else %>
+    <small class="form-hint">General department roles</small>
+  <% end %>
+</div>

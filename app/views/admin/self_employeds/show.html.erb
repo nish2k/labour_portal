@@ -1,0 +1,324 @@
+<!-- app/views/admin/self_employeds/show.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_self_employeds_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back to Self-Employed
+        <% end %>
+        <div class="page-pretitle">Self-Employed Details</div>
+        <h2 class="page-title"><%= @self_employed.full_name %></h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if current_user.can_approve_self_employed? %>
+            <% case @self_employed.approval_status %>
+            <% when 'pending' %>
+              <%= button_to approve_admin_self_employed_path(@self_employed), method: :post, class: 'btn btn-success', data: { confirm: 'Are you sure you want to approve this user?' } do %>
+                <i class="ti ti-check me-1"></i>Approve
+              <% end %>
+              <%= button_to reject_admin_self_employed_path(@self_employed), method: :post, class: 'btn btn-danger', data: { confirm: 'Are you sure you want to reject this user?' } do %>
+                <i class="ti ti-x me-1"></i>Reject
+              <% end %>
+            <% when 'approved' %>
+              <%= button_to suspend_admin_self_employed_path(@self_employed), method: :post, class: 'btn btn-warning', data: { confirm: 'Are you sure you want to suspend this user?' } do %>
+                <i class="ti ti-ban me-1"></i>Suspend
+              <% end %>
+            <% when 'suspended' %>
+              <%= button_to activate_admin_self_employed_path(@self_employed), method: :post, class: 'btn btn-success', data: { confirm: 'Are you sure you want to activate this user?' } do %>
+                <i class="ti ti-check me-1"></i>Activate
+              <% end %>
+            <% end %>
+          <% end %>
+          
+          <%= link_to edit_admin_self_employed_path(@self_employed), class: 'btn btn-primary' do %>
+            <i class="ti ti-pencil me-1"></i>Edit
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Main Info -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Personal Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Full Name:</dt>
+                  <dd class="col-7"><strong><%= @self_employed.full_name %></strong></dd>
+                  
+                  <dt class="col-5">National ID:</dt>
+                  <dd class="col-7"><%= @self_employed.national_id || 'Not provided' %></dd>
+                  
+                  <dt class="col-5">Business Type:</dt>
+                  <dd class="col-7"><%= @self_employed.business_type || 'Not specified' %></dd>
+                </dl>
+              </div>
+              
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Email:</dt>
+                  <dd class="col-7"><%= mail_to @self_employed.email %></dd>
+                  
+                  <dt class="col-5">Phone:</dt>
+                  <dd class="col-7"><%= @self_employed.phone %></dd>
+                  
+                  <dt class="col-5">Country:</dt>
+                  <dd class="col-7"><%= @self_employed.country || 'Not specified' %></dd>
+                </dl>
+              </div>
+            </div>
+
+            <% if @self_employed.business_description.present? %>
+              <hr>
+              <h4 class="mb-3">Business Description</h4>
+              <p><%= @self_employed.business_description %></p>
+            <% end %>
+
+            <% if @self_employed.street_address.present? %>
+              <hr>
+              <h4 class="mb-3">Address</h4>
+              <address>
+                <%= @self_employed.street_address %><br>
+                <% if @self_employed.city.present? %>
+                  <%= @self_employed.city %><br>
+                <% end %>
+                <% if @self_employed.postal_code.present? %>
+                  <%= @self_employed.postal_code %><br>
+                <% end %>
+                <%= @self_employed.country %>
+              </address>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Work Permits Section -->
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Work Permit Application</h3>
+            <div class="card-actions">
+              <span class="badge bg-blue-lt"><%= @work_permits&.count || 0 %> Total</span>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <% if @work_permits&.any? %>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>Reference #</th>
+                      <th>Worker Name</th>
+                      <th>Position</th>
+                      <th>Status</th>
+                      <th>Submitted</th>
+                      <th class="w-1"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @work_permits.each do |work_permit| %>
+                      <tr>
+                        <td>
+                          <strong><%= work_permit.reference_number %></strong>
+                          <% if work_permit.permit_number.present? %>
+                            <br>
+                            <small class="text-secondary">Permit: <%= work_permit.permit_number %></small>
+                          <% end %>
+                        </td>
+                        <td>
+                          <%= work_permit.worker_full_name %>
+                          <br>
+                          <small class="text-secondary"><%= work_permit.worker_nationality %></small>
+                        </td>
+                        <td>
+                          <%= work_permit.job_title %>
+                        </td>
+                        <td>
+                          <%= status_badge(work_permit.status) %>
+                        </td>
+                        <td>
+                          <% if work_permit.submitted_at.present? %>
+                            <%= work_permit.submitted_at.strftime('%b %d, %Y') %>
+                            <br>
+                            <small class="text-secondary"><%= time_ago_in_words(work_permit.submitted_at) %> ago</small>
+                          <% else %>
+                            <span class="text-secondary">Not submitted</span>
+                          <% end %>
+                        </td>
+                        <td>
+                          <%= link_to admin_work_permit_path(work_permit), class: 'btn btn-sm btn-primary' do %>
+                            <i class="ti ti-eye"></i> View
+                          <% end %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% else %>
+              <div class="empty">
+                <div class="empty-icon">
+                  <i class="ti ti-file-off icon"></i>
+                </div>
+                <p class="empty-title">No work permit application</p>
+                <p class="empty-subtitle text-secondary">
+                  This self-employed individual hasn't submitted a work permit application yet.
+                </p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Activity Timeline</h3>
+          </div>
+          <div class="card-body">
+            <ul class="list list-timeline">
+              <li>
+                <div class="list-timeline-icon bg-blue-lt">
+                  <i class="ti ti-user-plus"></i>
+                </div>
+                <div class="list-timeline-content">
+                  <div class="list-timeline-time"><%= @self_employed.created_at.strftime('%B %d, %Y at %I:%M %p') %></div>
+                  <p class="list-timeline-title">Account Created</p>
+                  <p class="text-secondary">User registered in the system</p>
+                </div>
+              </li>
+              
+              <% if @self_employed.approved_at.present? %>
+                <li>
+                  <div class="list-timeline-icon bg-green-lt">
+                    <i class="ti ti-check"></i>
+                  </div>
+                  <div class="list-timeline-content">
+                    <div class="list-timeline-time"><%= @self_employed.approved_at.strftime('%B %d, %Y at %I:%M %p') %></div>
+                    <p class="list-timeline-title">Account Approved</p>
+                    <p class="text-secondary">
+                      Approved by <%= @self_employed.approved_by&.full_name || 'System' %>
+                    </p>
+                  </div>
+                </li>
+              <% end %>
+              
+              <% if @self_employed.last_sign_in_at.present? %>
+                <li>
+                  <div class="list-timeline-icon bg-purple-lt">
+                    <i class="ti ti-login"></i>
+                  </div>
+                  <div class="list-timeline-content">
+                    <div class="list-timeline-time"><%= time_ago_in_words(@self_employed.last_sign_in_at) %> ago</div>
+                    <p class="list-timeline-title">Last Login</p>
+                    <p class="text-secondary">From <%= @self_employed.last_sign_in_ip %></p>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Account Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Approval Status</label>
+              <div>
+                <% case @self_employed.approval_status %>
+                <% when 'pending' %>
+                  <span class="badge bg-yellow-lt badge-lg">Pending Review</span>
+                <% when 'approved' %>
+                  <span class="badge bg-green-lt badge-lg">Approved</span>
+                <% when 'rejected' %>
+                  <span class="badge bg-red-lt badge-lg">Rejected</span>
+                <% when 'suspended' %>
+                  <span class="badge bg-orange-lt badge-lg">Suspended</span>
+                <% end %>
+              </div>
+            </div>
+
+            <% if @self_employed.approved_at.present? %>
+              <div class="mb-3">
+                <label class="form-label">Approved On</label>
+                <div><%= @self_employed.approved_at.strftime('%B %d, %Y') %></div>
+              </div>
+              
+              <% if @self_employed.approved_by.present? %>
+                <div class="mb-3">
+                  <label class="form-label">Approved By</label>
+                  <div><%= @self_employed.approved_by.full_name %></div>
+                  <div class="small text-secondary"><%= @self_employed.approved_by.email %></div>
+                </div>
+              <% end %>
+            <% end %>
+
+            <div class="mb-3">
+              <label class="form-label">Sign In Count</label>
+              <div><%= @self_employed.sign_in_count %> times</div>
+            </div>
+
+            <% if @self_employed.last_sign_in_at.present? %>
+              <div class="mb-3">
+                <label class="form-label">Last Sign In</label>
+                <div><%= time_ago_in_words(@self_employed.last_sign_in_at) %> ago</div>
+                <div class="small text-secondary"><%= @self_employed.last_sign_in_ip %></div>
+              </div>
+            <% end %>
+
+            <div class="mb-3">
+              <label class="form-label">Member Since</label>
+              <div><%= @self_employed.created_at.strftime('%B %d, %Y') %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Quick Stats</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <div class="text-secondary mb-1">Work Permit Application</div>
+              <div class="h3 mb-0"><%= @work_permits&.count || 0 %></div>
+            </div>
+            <hr>
+            <div class="mb-2">
+              <div class="text-secondary mb-1">Status</div>
+              <div class="h3 mb-0">
+                <% if @work_permits&.any? %>
+                  <% wp = @work_permits.first %>
+                  <%= status_badge(wp.status) %>
+                <% else %>
+                  <span class="text-secondary">None</span>
+                <% end %>
+              </div>
+            </div>
+            <hr>
+            <div>
+              <div class="text-secondary mb-1">Permit Issued</div>
+              <div class="h3 mb-0">
+                <% if @work_permits&.any? && @work_permits.first.permit_issued? %>
+                  <span class="badge bg-green-lt">Yes</span>
+                <% else %>
+                  <span class="badge bg-secondary-lt">No</span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

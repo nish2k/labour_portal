@@ -1,0 +1,660 @@
+<!-- app/views/admin/work_permits/card.html.erb -->
+<div class="permit-card">
+  <!-- Front Side -->
+  <div class="permit-front">
+    <!-- Header -->
+    <div class="permit-header">
+      <div class="header-content">
+        <div class="emblem">🇲🇸</div>
+        <div class="header-text">
+          <h1>GOVERNMENT OF MONTSERRAT</h1>
+          <h2>Ministry of Labour</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="permit-title">
+      <div class="title-badge">WORK PERMIT</div>
+      <div class="permit-id">No: <%= @work_permit.permit_number %></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="permit-body">
+      <!-- Photo and Basic Info -->
+      <div class="top-section">
+        <div class="left-column">
+          <div class="photo-container">
+            <% passport_photo = @work_permit.work_permit_documents.type_passport_photo.first %>
+            <% if passport_photo&.file&.attached? %>
+              <%= image_tag passport_photo.file, class: "worker-photo" %>
+            <% else %>
+              <div class="photo-placeholder">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="basic-info">
+            <div class="info-row primary">
+              <div class="info-label">Full Name</div>
+              <div class="info-value"><%= @work_permit.worker_full_name.upcase %></div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Nationality</div>
+              <div class="info-value"><%= @work_permit.worker_nationality %></div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Passport No.</div>
+              <div class="info-value"><%= @work_permit.worker_passport_number %></div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Date of Birth</div>
+              <div class="info-value"><%= @work_permit.worker_date_of_birth&.strftime("%d %b %Y") %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-column">
+          <div class="qr-container">
+            <% if @work_permit.qr_code_data.present? %>
+              <%= image_tag RQRCode::QRCode.new(@work_permit.qr_code_data).as_png(size: 150).to_data_url, class: "qr-code" %>
+            <% end %>
+            <div class="qr-label">Scan to Verify</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employment Details -->
+      <div class="employment-section">
+        <div class="section-title">Employment Details</div>
+        
+        <div class="detail-row-emp">
+          <span class="detail-label">Position:</span>
+          <span class="detail-value"><%= @work_permit.job_title %></span>
+        </div>
+        <div class="detail-row-emp">
+          <span class="detail-label">Employer:</span>
+          <span class="detail-value"><%= @work_permit.applicant_name %></span>
+        </div>
+      </div>
+
+      <!-- Validity Period -->
+      <div class="validity-section">
+        <div class="validity-box issued">
+          <div class="validity-label">Issued</div>
+          <div class="validity-date"><%= @work_permit.issued_at&.strftime("%d %b %Y") %></div>
+        </div>
+        <div class="validity-arrow">→</div>
+        <div class="validity-box expires">
+          <div class="validity-label">Valid Until</div>
+          <div class="validity-date"><%= @work_permit.expires_at&.strftime("%d %b %Y") %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="permit-footer">
+      <div class="footer-text">This permit must be presented to authorities upon request</div>
+    </div>
+  </div>
+
+  <!-- Back Side -->
+  <div class="permit-back">
+    <!-- Header with Coat of Arms -->
+    <div class="back-header">
+      <div class="coat-of-arms-large">🇲🇸</div>
+      <div class="back-title">
+        <h1>MONTSERRAT</h1>
+        <p>West Indies</p>
+      </div>
+    </div>
+
+    <!-- Conditions Section -->
+    <div class="conditions-content">
+      <div class="conditions-block">
+        <h3>CONDITIONS OF WORK PERMIT</h3>
+        
+        <div class="condition-item">
+          <span class="bullet">•</span>
+          <p>This permit must be kept securely and presented to any Police Officer or Labour Officer upon request.</p>
+        </div>
+        
+        <div class="condition-item">
+          <span class="bullet">•</span>
+          <p>Any change in employment status, position, or employer must be reported to the Labour Department immediately.</p>
+        </div>
+        
+        <div class="condition-item">
+          <span class="bullet">•</span>
+          <p>This permit is non-transferable and valid only for the specified employer and occupation stated on the front.</p>
+        </div>
+        
+        <div class="condition-item">
+          <span class="bullet">•</span>
+          <p>Loss, damage, or theft of this permit must be reported to the Labour Department without delay.</p>
+        </div>
+        
+        <div class="condition-item">
+          <span class="bullet">•</span>
+          <p>This permit must be surrendered when applying for renewal, variation, or upon termination of employment.</p>
+        </div>
+      </div>
+
+      <!-- Declaration -->
+      <div class="declaration-block">
+        <h3>DECLARATION</h3>
+        <p class="declaration-text">I understand and agree to abide by all conditions stated herein. I acknowledge that breach of these conditions may result in cancellation of this permit and legal consequences under the laws of Montserrat.</p>
+        
+        <div class="signature-section">
+          <div class="signature-box">
+            <div class="signature-line"></div>
+            <div class="signature-label">Signature of Holder</div>
+          </div>
+          <div class="signature-box">
+            <div class="signature-line"></div>
+            <div class="signature-label">Date</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Footer -->
+    <div class="back-footer">
+      <p>Labour Department, Government of Montserrat</p>
+      <p>For inquiries: labour@gov.ms</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  @page {
+    size: 5in 4in;
+    margin: 0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .permit-card {
+    width: 5in;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* ========== FRONT SIDE ========== */
+  .permit-front {
+    width: 5in;
+    height: 4in;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Decorative background pattern */
+  .permit-front::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(44, 82, 130, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  .permit-header {
+    background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+    padding: 10px 15px;
+    color: white;
+    border-bottom: 3px solid #fbbf24;
+    flex-shrink: 0;
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .emblem {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .header-text h1 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .header-text h2 {
+    font-size: 9px;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  /* Title Section */
+  .permit-title {
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border-bottom: 2px solid #e2e8f0;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .title-badge {
+    background: #1e40af;
+    color: white;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .permit-id {
+    font-size: 9px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  /* Body */
+  .permit-body {
+    padding: 12px 15px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Top Section with Photo and QR */
+  .top-section {
+    display: flex;
+    gap: 12px;
+  }
+
+  .left-column {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .photo-container {
+    width: 75px;
+    height: 95px;
+    border: 2px solid #1e40af;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .worker-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+  }
+
+  .basic-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .info-row.primary .info-value {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e40af;
+  }
+
+  .info-label {
+    font-size: 7px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  .info-value {
+    font-size: 9px;
+    color: #1e293b;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* QR Code Column */
+  .qr-column {
+    flex-shrink: 0;
+  }
+
+  .qr-container {
+    text-align: center;
+  }
+
+  .qr-code {
+    width: 95px;
+    height: 95px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    background: white;
+    padding: 4px;
+  }
+
+  .qr-label {
+    font-size: 7px;
+    color: #64748b;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  /* Employment Section */
+  .employment-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .section-title {
+    font-size: 8px;
+    font-weight: 700;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .detail-row-emp {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 8px;
+  }
+
+  .detail-row-emp:last-child {
+    margin-bottom: 0;
+  }
+
+  .detail-label {
+    color: #64748b;
+    font-weight: 600;
+    min-width: 65px;
+  }
+
+  .detail-value {
+    color: #1e293b;
+    font-weight: 600;
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  /* Validity Section */
+  .validity-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    margin-top: auto;
+  }
+
+  .validity-box {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 90px;
+  }
+
+  .validity-box.issued {
+    border-color: #10b981;
+  }
+
+  .validity-box.expires {
+    border-color: #ef4444;
+  }
+
+  .validity-label {
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .validity-date {
+    font-size: 9px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .validity-arrow {
+    font-size: 14px;
+    color: #94a3b8;
+  }
+
+  /* Footer */
+  .permit-footer {
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    padding: 6px 15px;
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-text {
+    font-size: 7px;
+    color: #64748b;
+    font-style: italic;
+  }
+
+  /* ========== BACK SIDE ========== */
+  .permit-back {
+    width: 5in;
+    height: 4in;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    padding: 15px 20px;
+    page-break-before: always;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Decorative background */
+  .permit-back::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 90px;
+    background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 65%, 0 100%);
+  }
+
+  .back-header {
+    text-align: center;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .coat-of-arms-large {
+    font-size: 42px;
+    margin-bottom: 5px;
+  }
+
+  .back-title h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+  }
+
+  .back-title p {
+    font-size: 9px;
+    color: white;
+    opacity: 0.9;
+  }
+
+  /* Conditions Content */
+  .conditions-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .conditions-block {
+    margin-bottom: 10px;
+  }
+
+  .conditions-block h3 {
+    font-size: 9px;
+    font-weight: 700;
+    color: #1e40af;
+    text-align: center;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .condition-item {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .bullet {
+    color: #1e40af;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-size: 8px;
+  }
+
+  .condition-item p {
+    font-size: 7.5px;
+    line-height: 1.4;
+    color: #334155;
+    text-align: justify;
+  }
+
+  /* Declaration */
+  .declaration-block {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px;
+    margin-top: auto;
+  }
+
+  .declaration-block h3 {
+    font-size: 8px;
+    font-weight: 700;
+    color: #1e40af;
+    text-align: center;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .declaration-text {
+    font-size: 7px;
+    line-height: 1.4;
+    color: #475569;
+    text-align: justify;
+    margin-bottom: 8px;
+  }
+
+  .signature-section {
+    display: flex;
+    gap: 15px;
+  }
+
+  .signature-box {
+    flex: 1;
+  }
+
+  .signature-line {
+    border-bottom: 1px solid #94a3b8;
+    margin-bottom: 3px;
+    height: 20px;
+  }
+
+  .signature-label {
+    font-size: 6.5px;
+    color: #64748b;
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* Back Footer */
+  .back-footer {
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  .back-footer p {
+    font-size: 6.5px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  @media print {
+    .permit-card {
+      box-shadow: none;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  @media screen {
+    .permit-front,
+    .permit-back {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin: 20px auto;
+    }
+  }
+</style>

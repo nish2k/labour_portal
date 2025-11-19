@@ -1,0 +1,84 @@
+<!-- app/views/admin/admins/edit.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_admin_path(@admin), class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back
+        <% end %>
+        <div class="page-pretitle">Edit</div>
+        <h2 class="page-title"><%= @admin.full_name %></h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <%= simple_form_for @admin, url: admin_admin_path(@admin), method: :patch, html: { id: 'admin-form' } do |f| %>
+              <%= f.error_notification %>
+
+              <%= f.input :full_name, required: true %>
+              <%= f.input :email, required: true %>
+              
+              <%= f.association :department, 
+                              collection: Department.all,
+                              label_method: :name,
+                              value_method: :id,
+                              required: true,
+                              input_html: { id: 'admin_department_id' } %>
+              
+              <div id="role-container">
+                <%= f.input :role,
+                            collection: role_options_for_department(@admin.department),
+                            required: true,
+                            input_html: { id: 'admin_role' } %>
+              </div>
+              
+              <%= f.input :status,
+                          collection: Admin.statuses.keys.map { |k| [k.humanize, k] },
+                          required: true %>
+
+              <div class="form-footer">
+                <%= f.button :submit, 'Save Changes', class: 'btn btn-primary' %>
+                <%= link_to 'Cancel', admin_admin_path(@admin), class: 'btn btn-link' %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const departmentSelect = document.getElementById('admin_department_id');
+    const roleContainer = document.getElementById('role-container');
+    
+    if (departmentSelect) {
+      departmentSelect.addEventListener('change', function() {
+        const departmentId = this.value;
+        
+        if (departmentId) {
+          // Fetch role options for selected department
+          fetch(`/admin/admins/role_options?department_id=${departmentId}`, {
+            headers: {
+              'Accept': 'text/html',
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          })
+          .then(response => response.text())
+          .then(html => {
+            roleContainer.innerHTML = html;
+          })
+          .catch(error => console.error('Error:', error));
+        }
+      });
+    }
+  });
+</script>

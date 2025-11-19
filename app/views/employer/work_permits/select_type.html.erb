@@ -1,0 +1,247 @@
+<!-- app/views/employer/work_permits/select_type.html.erb -->
+<% content_for :title, "Select Work Permit Type" %>
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Select Work Permit Type</h2>
+        <div class="text-secondary mt-1">
+          Choose the type of work permit application you want to submit
+        </div>
+      </div>
+      <div class="col-auto ms-auto">
+        <%= link_to employer_work_permits_path, class: 'btn' do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          Back to List
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Important Notice -->
+    <div class="alert alert-info mb-4">
+      <div class="d-flex">
+        <div>
+          <i class="ti ti-info-circle icon alert-icon"></i>
+        </div>
+        <div>
+          <h4 class="alert-title">Work Permit Duration</h4>
+          <div class="text-secondary">
+            All work permits in Montserrat are valid for <strong>1 year</strong> from the date of issue. 
+            You can apply to renew your permit up to 6 months before it expires.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row row-cards">
+      <!-- First Time Application -->
+      <div class="col-md-4">
+        <%= link_to new_employer_work_permit_path(permit_type: 'first_time'), 
+                    class: 'card card-link card-link-pop h-100' do %>
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <span class="avatar avatar-xl bg-blue-lt">
+                <i class="ti ti-file-plus" style="font-size: 2rem;"></i>
+              </span>
+            </div>
+            <h3 class="card-title mb-3">First Time Application</h3>
+            <p class="text-secondary mb-0">
+              Apply for a new work permit for a worker who has never had a permit in Montserrat
+            </p>
+          </div>
+          <div class="card-footer bg-light">
+            <div class="row">
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Processing Time</div>
+                  <div class="h4 mb-0">4-6 weeks</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Validity</div>
+                  <div class="h4 mb-0">1 Year</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="d-flex align-items-center text-secondary small">
+              <div class="me-2">
+                <i class="ti ti-file-text"></i>
+              </div>
+              <div>
+                Requires: Passport, CV, Certificates, Police Clearance, Medical Certificate, Job Offer
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Renewal / Variation -->
+      <div class="col-md-4">
+        <%= link_to select_permit_for_renewal_employer_work_permits_path, 
+                    class: 'card card-link card-link-pop h-100' do %>
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <span class="avatar avatar-xl bg-green-lt">
+                <i class="ti ti-refresh" style="font-size: 2rem;"></i>
+              </span>
+            </div>
+            <h3 class="card-title mb-3">Renewal / Variation</h3>
+            <p class="text-secondary mb-0">
+              Renew an existing permit or request changes to an active permit
+            </p>
+          </div>
+          <div class="card-footer bg-light">
+            <div class="row">
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Processing Time</div>
+                  <div class="h4 mb-0">2-4 weeks</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Validity</div>
+                  <div class="h4 mb-0">1 Year</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="d-flex align-items-center text-secondary small">
+              <div class="me-2">
+                <i class="ti ti-file-text"></i>
+              </div>
+              <div>
+                Requires: Current Permit Copy, Updated CV, Supporting Documents for Changes
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Exemption -->
+      <div class="col-md-4">
+        <%= link_to new_employer_work_permit_path(permit_type: 'exemption'), 
+                    class: 'card card-link card-link-pop h-100' do %>
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <span class="avatar avatar-xl bg-yellow-lt">
+                <i class="ti ti-shield-check" style="font-size: 2rem;"></i>
+              </span>
+            </div>
+            <h3 class="card-title mb-3">Exemption</h3>
+            <p class="text-secondary mb-0">
+              Apply for an exemption from standard work permit requirements
+            </p>
+          </div>
+          <div class="card-footer bg-light">
+            <div class="row">
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Processing Time</div>
+                  <div class="h4 mb-0">3-5 weeks</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-center">
+                  <div class="text-muted small">Validity</div>
+                  <div class="h4 mb-0">1 Year</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="d-flex align-items-center text-secondary small">
+              <div class="me-2">
+                <i class="ti ti-file-text"></i>
+              </div>
+              <div>
+                Requires: Exemption Justification, Investment/Qualification Proof, Supporting Documents
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Detailed Information -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Work Permit Types Explained</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4 mb-4">
+                <h4 class="mb-3">
+                  <i class="ti ti-file-plus text-blue me-2"></i>
+                  First Time Application
+                </h4>
+                <p class="text-secondary">
+                  For workers who have never had a work permit in Montserrat. This requires full documentation including educational certificates, police clearance, medical certificate, and proof of local recruitment efforts.
+                </p>
+                <div class="mt-3">
+                  <div class="text-muted small mb-1">Who needs this:</div>
+                  <ul class="text-secondary small mb-0">
+                    <li>New foreign workers</li>
+                    <li>Workers from other countries</li>
+                    <li>First-time self-employed applicants</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="col-md-4 mb-4">
+                <h4 class="mb-3">
+                  <i class="ti ti-refresh text-green me-2"></i>
+                  Renewal / Variation
+                </h4>
+                <p class="text-secondary">
+                  For renewing an existing permit (same job, same terms) or requesting changes to an active permit (different employer, position, salary, or location). The system will pre-fill all existing data - you only need to update what's changing.
+                </p>
+                <div class="mt-3">
+                  <div class="text-muted small mb-1">Use this for:</div>
+                  <ul class="text-secondary small mb-0">
+                    <li>Renewing before expiry</li>
+                    <li>Changing employers</li>
+                    <li>Changing job title or salary</li>
+                    <li>Changing work location</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="col-md-4 mb-4">
+                <h4 class="mb-3">
+                  <i class="ti ti-shield-check text-yellow me-2"></i>
+                  Exemption
+                </h4>
+                <p class="text-secondary">
+                  For applicants who qualify for exemption from standard requirements. Categories include investors ($150k-$400k+), key personnel, technical experts, ministerial exemptions, and dependent spouses of citizens.
+                </p>
+                <div class="mt-3">
+                  <div class="text-muted small mb-1">Categories include:</div>
+                  <ul class="text-secondary small mb-0">
+                    <li>Investors ($400k+ or $150k+ approved)</li>
+                    <li>Key Personnel</li>
+                    <li>Technical Experts</li>
+                    <li>Ministerial Exemptions</li>
+                    <li>Dependent Spouses</li>
+                    <li>Retirees</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

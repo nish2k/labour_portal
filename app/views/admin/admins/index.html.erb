@@ -1,0 +1,132 @@
+<!-- app/views/admin/admins/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">System</div>
+        <h2 class="page-title">Admin Users</h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <%= link_to new_admin_admin_path, class: 'btn btn-primary' do %>
+          <i class="ti ti-plus me-1"></i>Create Admin User
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="card">
+      <div class="card-header">
+        <div class="row w-100">
+          <div class="col">
+            <!-- Search and Filters -->
+            <%= form_with url: admin_admins_path, method: :get, class: 'row g-2' do |f| %>
+              <div class="col-md-4">
+                <%= f.text_field :search, value: params[:search], class: 'form-control', placeholder: 'Search by name or email...' %>
+              </div>
+              <div class="col-md-3">
+                <%= f.select :department_id, 
+                    options_from_collection_for_select(Department.all, :id, :name, params[:department_id]),
+                    { prompt: 'All Departments' },
+                    { class: 'form-select' } %>
+              </div>
+              <div class="col-md-3">
+                <%= f.select :role,
+                    options_for_select(Admin.roles.keys.map { |k| [k.humanize.titleize, k] }, params[:role]),
+                    { prompt: 'All Roles' },
+                    { class: 'form-select' } %>
+              </div>
+              <div class="col-md-2">
+                <%= f.submit 'Filter', class: 'btn btn-primary w-100' %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <% if @admins.any? %>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table table-striped">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Department</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Active</th>
+                <th class="w-1"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @admins.each do |admin| %>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <span class="avatar avatar-sm bg-primary text-white me-2">
+                        <%= admin.full_name[0].upcase %>
+                      </span>
+                      <div>
+                        <div><strong><%= admin.full_name %></strong></div>
+                        <div class="small text-secondary"><%= admin.email %></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <%= link_to admin.department_name, admin_department_path(admin.department), class: 'text-reset' %>
+                  </td>
+                  <td>
+                    <% if admin.role_super_admin? %>
+                      <span class="badge bg-red">Super Admin</span>
+                    <% else %>
+                      <span class="badge bg-azure-lt"><%= admin.role_name %></span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% case admin.status %>
+                    <% when 'active' %>
+                      <span class="badge bg-green">Active</span>
+                    <% when 'suspended' %>
+                      <span class="badge bg-orange">Suspended</span>
+                    <% when 'inactive' %>
+                      <span class="badge bg-secondary">Inactive</span>
+                    <% end %>
+                  </td>
+                  <td class="text-secondary">
+                    <% if admin.last_sign_in_at.present? %>
+                      <%= time_ago_in_words(admin.last_sign_in_at) %> ago
+                    <% else %>
+                      Never
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= link_to admin_admin_path(admin), class: 'btn btn-sm btn-primary' do %>
+                      <i class="ti ti-eye"></i> View
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+      <% if @admins.total_pages > 1 %>
+        <div class="card-footer">
+          <%= paginate @admins %>
+        </div>
+      <% end %>
+      <% else %>
+        <div class="empty">
+          <div class="empty-icon">
+            <i class="ti ti-users"></i>
+          </div>
+          <p class="empty-title">No admin users found</p>
+          <p class="empty-subtitle text-secondary">
+            Try adjusting your filters or search query.
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

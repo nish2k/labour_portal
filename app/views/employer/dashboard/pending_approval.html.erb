@@ -1,0 +1,21 @@
+<!-- app/views/employer/dashboard/pending_approval.html.erb -->
+<div class="page-body">
+  <div class="container-xl d-flex flex-column justify-content-center">
+    <div class="empty">
+      <div class="empty-icon">
+        <i class="ti ti-clock" style="font-size: 5rem;"></i>
+      </div>
+      <p class="empty-title">Account Pending Approval</p>
+      <p class="empty-subtitle text-secondary">
+        Your employer account is currently pending approval from the Labour Department.
+        <br>You'll receive an email once your account has been reviewed.
+      </p>
+      <div class="empty-action">
+        <%= link_to edit_user_registration_path, class: 'btn btn-primary' do %>
+          <i class="ti ti-pencil me-1"></i>
+          Update Company Information
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

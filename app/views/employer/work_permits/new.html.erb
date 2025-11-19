@@ -1,0 +1,25 @@
+<!-- app/views/employer/work_permits/new.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to employer_work_permits_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back
+        <% end %>
+        <h2 class="page-title">New Work Permit Application</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <%= render 'shared/work_permit_form',
+               work_permit: @work_permit,
+               form_url: employer_work_permits_path,
+               is_employer: true,
+               is_self_employed: false,
+               submit_text: 'Save Draft',
+               cancel_url: employer_work_permits_path %>
+  </div>
+</div>

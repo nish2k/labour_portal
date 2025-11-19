@@ -1,0 +1,537 @@
+<!-- app/views/admin/department/work_permit_approvals/show.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_department_work_permit_approvals_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back to Approvals
+        <% end %>
+        <div class="page-pretitle">Work Permit Review - <%= current_user.department.name %></div>
+        <h2 class="page-title"><%= @work_permit.reference_number %></h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if @work_permit_approval.status_pending? %>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal">
+              <i class="ti ti-check me-1"></i>Approve
+            </button>
+            
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+              <i class="ti ti-x me-1"></i>Reject
+            </button>
+          <% elsif @work_permit_approval.status_approved? %>
+            <span class="badge bg-green-lt badge-lg">Already Approved</span>
+          <% elsif @work_permit_approval.status_rejected? %>
+            <span class="badge bg-red-lt badge-lg">Already Rejected</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <!-- Department Review Status -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Your Department's Review Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <span class="avatar avatar-lg <%= @work_permit_approval.status_approved? ? 'bg-green-lt' : @work_permit_approval.status_rejected? ? 'bg-red' : 'bg-yellow-lt' %>">
+                  <% if @work_permit_approval.status_approved? %>
+                    <i class="ti ti-check"></i>
+                  <% elsif @work_permit_approval.status_rejected? %>
+                    <i class="ti ti-x"></i>
+                  <% else %>
+                    <i class="ti ti-clock"></i>
+                  <% end %>
+                </span>
+              </div>
+              <div class="col">
+                <h3 class="mb-1">
+                  <span class="badge bg-<%= @work_permit_approval.status_approved? ? 'green-lt' : @work_permit_approval.status_rejected? ? 'red' : 'yellow-lt' %> badge-lg">
+                    <%= @work_permit_approval.status.humanize %>
+                  </span>
+                </h3>
+                <% if @work_permit_approval.status_approved? || @work_permit_approval.status_rejected? %>
+                  <div class="text-secondary">
+                    <%= @work_permit_approval.status.humanize %> by 
+                    <%= @work_permit_approval.approved_by&.full_name || @work_permit_approval.rejected_by&.full_name || 'Unknown' %>
+                    on <%= (@work_permit_approval.approved_at || @work_permit_approval.rejected_at).strftime('%B %d, %Y at %I:%M %p') %>
+                  </div>
+                  <% if @work_permit_approval.notes.present? %>
+                    <div class="mt-2">
+                      <strong>Notes:</strong> <%= @work_permit_approval.notes %>
+                    </div>
+                  <% end %>
+                  <% if @work_permit_approval.rejection_reason.present? %>
+                    <div class="mt-2 alert alert-danger">
+                      <strong>Rejection Reason:</strong> <%= @work_permit_approval.rejection_reason %>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <div class="text-secondary">
+                    Awaiting your review and decision
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Review Checklist -->
+        <% if @work_permit_approval.status_pending? %>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><%= current_user.department.name %> Review Checklist</h3>
+            </div>
+            <div class="card-body">
+              <% case current_user.department.code %>
+              <% when 'IMMIGRATION' %>
+                <p class="mb-3"><strong>Please verify the following:</strong></p>
+                <ul class="mb-0">
+                  <li>Worker's passport is valid and not expired</li>
+                  <li>Passport copy is clear and readable</li>
+                  <li>Worker's nationality is correctly stated</li>
+                  <li>No immigration violations or bans on record</li>
+                  <li>Proposed employment duration is reasonable</li>
+                </ul>
+              <% when 'POLICE' %>
+                <p class="mb-3"><strong>Please verify the following:</strong></p>
+                <ul class="mb-0">
+                  <li>Police clearance certificate is valid (issued within 6 months)</li>
+                  <li>No criminal records that would disqualify the applicant</li>
+                  <li>Background check completed successfully</li>
+                  <li>Security clearance approved</li>
+                </ul>
+              <% when 'INLAND_REVENUE' %>
+                <p class="mb-3"><strong>Please verify the following:</strong></p>
+                <ul class="mb-0">
+                  <li>Employer/Applicant has valid tax registration</li>
+                  <li>No outstanding tax liabilities</li>
+                  <li>Proposed salary meets minimum wage requirements</li>
+                  <li>Tax compliance history is satisfactory</li>
+                </ul>
+              <% when 'SOCIAL_SECURITY' %>
+                <p class="mb-3"><strong>Please verify the following:</strong></p>
+                <ul class="mb-0">
+                  <li>Employer is registered with Social Security</li>
+                  <li>No outstanding social security contributions</li>
+                  <li>Compliance with social security regulations</li>
+                  <li>Worker will be properly covered under social security</li>
+                </ul>
+              <% else %>
+                <p class="mb-0">Please review the application according to your department's guidelines.</p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Applicant Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Applicant Information</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-3">Type:</dt>
+              <dd class="col-9">
+                <strong><%= @work_permit.applicant_type == 'Employer' ? 'Employer' : 'Self-Employed' %></strong>
+              </dd>
+              
+              <dt class="col-3">Name:</dt>
+              <dd class="col-9"><%= @work_permit.applicant_name %></dd>
+              
+              <dt class="col-3">Email:</dt>
+              <dd class="col-9"><%= @work_permit.applicant.email %></dd>
+              
+              <dt class="col-3">Phone:</dt>
+              <dd class="col-9 mb-0"><%= @work_permit.applicant.phone %></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Worker Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Worker Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Full Name:</dt>
+                  <dd class="col-7"><strong><%= @work_permit.worker_full_name %></strong></dd>
+                  
+                  <dt class="col-5">Nationality:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_nationality %></dd>
+                  
+                  <dt class="col-5">Passport:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_passport_number %></dd>
+                  
+                  <dt class="col-5">Date of Birth:</dt>
+                  <dd class="col-7 mb-0">
+                    <%= @work_permit.worker_date_of_birth.strftime('%B %d, %Y') %>
+                    (<%= @work_permit.worker_age %> years)
+                  </dd>
+                </dl>
+              </div>
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Email:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_email || 'Not provided' %></dd>
+                  
+                  <dt class="col-5">Phone:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_phone || 'Not provided' %></dd>
+                  
+                  <dt class="col-5">Gender:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_gender&.humanize || 'Not specified' %></dd>
+                  
+                  <dt class="col-5">Address:</dt>
+                  <dd class="col-7 mb-0"><%= @work_permit.worker_current_address || 'Not provided' %></dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Employment Information</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-3">Job Title:</dt>
+              <dd class="col-9"><strong><%= @work_permit.job_title %></strong></dd>
+              
+              <dt class="col-3">Description:</dt>
+              <dd class="col-9"><%= simple_format(@work_permit.job_description) %></dd>
+              
+              <dt class="col-3">Salary:</dt>
+              <dd class="col-9">
+                <%= number_to_currency(@work_permit.proposed_salary, unit: "#{@work_permit.salary_currency} $") %>
+                per <%= @work_permit.salary_period %>
+              </dd>
+              
+              <dt class="col-3">Start Date:</dt>
+              <dd class="col-9"><%= @work_permit.employment_start_date.strftime('%B %d, %Y') %></dd>
+              
+              <dt class="col-3">Duration:</dt>
+              <dd class="col-9"><%= @work_permit.employment_duration %> <%= @work_permit.duration_unit %></dd>
+              
+              <dt class="col-3">Location:</dt>
+              <dd class="col-9 mb-0"><%= simple_format(@work_permit.workplace_address) %></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Reason for Hire -->
+        <% if @work_permit.reason_for_hire.present? %>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title">Reason for Hire</h3>
+            </div>
+            <div class="card-body">
+              <%= simple_format(@work_permit.reason_for_hire) %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Local Recruitment Efforts (Employer only) -->
+        <% if @work_permit.applicant_is_employer? && @work_permit.local_recruitment_efforts.present? %>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title">Local Recruitment Efforts</h3>
+            </div>
+            <div class="card-body">
+              <%= simple_format(@work_permit.local_recruitment_efforts) %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Supporting Documents -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Supporting Documents</h3>
+          </div>
+          <div class="card-body">
+            <% if @work_permit.work_permit_documents.any? %>
+              <div class="list-group list-group-flush">
+                <% @work_permit.work_permit_documents.each do |document| %>
+                  <div class="list-group-item">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar bg-blue-lt">
+                          <i class="ti ti-file"></i>
+                        </span>
+                      </div>
+                      <div class="col">
+                        <div><strong><%= document.document_type.humanize.titleize %></strong></div>
+                        <div class="text-secondary small">
+                          <% if document.file.attached? %>
+                            <%= document.file.filename %> 
+                            (<%= number_to_human_size(document.file.byte_size) %>)
+                          <% else %>
+                            No file attached
+                          <% end %>
+                        </div>
+                        <% if document.description.present? %>
+                          <div class="text-secondary small"><%= document.description %></div>
+                        <% end %>
+                      </div>
+                      <div class="col-auto">
+                        <% if document.file.attached? %>
+                          <%= link_to rails_blob_path(document.file, disposition: "inline"), 
+                                      class: 'btn btn-sm btn-info me-2',
+                                      target: '_blank' do %>
+                            <i class="ti ti-eye"></i> View
+                          <% end %>
+                          <%= link_to rails_blob_path(document.file, disposition: "attachment"), 
+                                      class: 'btn btn-sm btn-primary',
+                                      target: '_blank' do %>
+                            <i class="ti ti-download"></i> Download
+                          <% end %>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="empty">
+                <p class="empty-title">No documents uploaded</p>
+                <p class="empty-subtitle text-secondary">The applicant has not uploaded any supporting documents yet.</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Application Status -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Overall Application Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <div>
+                <span class="badge <%= @work_permit.status_badge_class %>-lt badge-lg">
+                  <%= @work_permit.status_display_name %>
+                </span>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Reference Number</label>
+              <div><code><%= @work_permit.reference_number %></code></div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Submitted</label>
+              <div><%= @work_permit.submitted_at.strftime('%B %d, %Y') %></div>
+            </div>
+            
+            <% if @work_permit.sent_to_departments_at %>
+              <div class="mb-0">
+                <label class="form-label">Sent to Departments</label>
+                <div><%= @work_permit.sent_to_departments_at.strftime('%B %d, %Y') %></div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- All Department Approvals -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">All Department Approvals</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="progress progress-sm mb-2">
+                <div class="progress-bar bg-primary" 
+                     style="width: <%= @work_permit.approval_progress_percentage %>%" 
+                     role="progressbar"
+                     aria-valuenow="<%= @work_permit.approval_progress_percentage %>"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+              </div>
+              <div class="text-secondary small">
+                <%= @work_permit.approval_progress_percentage %>% Complete
+              </div>
+            </div>
+
+            <div class="list-group list-group-flush list-group-hoverable">
+              <% @work_permit.work_permit_approvals.order(:approval_order).each do |approval| %>
+                <div class="list-group-item <%= 'bg-primary-lt' if approval.id == @work_permit_approval.id %>">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <% if approval.status_approved? %>
+                        <span class="status-dot status-dot-animated bg-green"></span>
+                      <% elsif approval.status_rejected? %>
+                        <span class="status-dot status-dot-animated bg-red"></span>
+                      <% else %>
+                        <span class="status-dot bg-secondary"></span>
+                      <% end %>
+                    </div>
+                    <div class="col text-truncate">
+                      <div>
+                        <strong><%= approval.department.name %></strong>
+                        <% if approval.id == @work_permit_approval.id %>
+                          <span class="badge bg-primary-lt ms-1">Your Department</span>
+                        <% end %>
+                      </div>
+                      <div class="text-secondary small">
+                        <% if approval.status_approved? %>
+                          <span class="text-green">✓ Approved</span>
+                          <% if approval.approved_at %>
+                            - <%= approval.approved_at.strftime('%b %d') %>
+                          <% end %>
+                        <% elsif approval.status_rejected? %>
+                          <span class="text-red">✗ Rejected</span>
+                          <% if approval.rejected_at %>
+                            - <%= approval.rejected_at.strftime('%b %d') %>
+                          <% end %>
+                        <% else %>
+                          <span class="text-secondary">Pending Review</span>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal modal-blur fade" id="approveModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <%= form_with url: approve_admin_department_work_permit_approval_path(@work_permit_approval), method: :post do |f| %>
+        <div class="modal-header">
+          <h5 class="modal-title">Approve Work Permit Application</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-success mb-3">
+            <i class="ti ti-info-circle me-2"></i>
+            You are about to approve this work permit application on behalf of 
+            <strong><%= current_user.department.name %></strong>.
+          </div>
+          
+          <div class="mb-3">
+            <strong>Application Details:</strong><br>
+            <div class="text-secondary">
+              Applicant: <%= @work_permit.applicant_name %><br>
+              Worker: <%= @work_permit.worker_full_name %><br>
+              Position: <%= @work_permit.job_title %>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <%= f.label :notes, "Notes (Optional)", class: 'form-label' %>
+            <%= f.text_area :notes, 
+                           class: 'form-control', 
+                           rows: 4, 
+                           placeholder: 'Add any notes or comments about your approval...' %>
+            <small class="form-hint">
+              These notes will be visible to other departments and Labour Department staff.
+            </small>
+          </div>
+          
+          <div class="alert alert-info mb-0">
+            <div class="d-flex">
+              <div>
+                <i class="ti ti-info-circle me-2"></i>
+              </div>
+              <div>
+                By approving, you confirm that this application meets all requirements and 
+                compliance standards for <strong><%= current_user.department.name %></strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit 'Approve Application', class: 'btn btn-success', data: { disable_with: 'Approving...' } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal modal-blur fade" id="rejectModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <%= form_with url: reject_admin_department_work_permit_approval_path(@work_permit_approval), method: :post do |f| %>
+        <div class="modal-header">
+          <h5 class="modal-title">Reject Work Permit Application</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger mb-3">
+            <div class="d-flex">
+              <div>
+                <i class="ti ti-alert-triangle me-2"></i>
+              </div>
+              <div>
+                <h4 class="alert-title">Warning</h4>
+                <div class="text-secondary">
+                  Rejecting this application will automatically reject the entire work permit application. 
+                  The applicant will be notified of your decision.
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <strong>Application Details:</strong><br>
+            <div class="text-secondary">
+              Applicant: <%= @work_permit.applicant_name %><br>
+              Worker: <%= @work_permit.worker_full_name %><br>
+              Position: <%= @work_permit.job_title %>
+            </div>
+          </div>
+          
+          <div class="mb-0">
+            <%= f.label :rejection_reason, "Rejection Reason", class: 'form-label required' %>
+            <%= f.text_area :rejection_reason, 
+                           class: 'form-control', 
+                           rows: 5, 
+                           required: true,
+                           placeholder: 'Provide a detailed reason for rejection. Be specific about which requirements were not met or what issues were found.' %>
+            <small class="form-hint">
+              This reason will be sent to the applicant. Please be clear, professional, and specific 
+              about why the application is being rejected.
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit 'Reject Application', 
+                      class: 'btn btn-danger',
+                      data: { 
+                        disable_with: 'Rejecting...',
+                        confirm: 'Are you sure you want to reject this application? This action will reject the entire work permit and cannot be undone.' 
+                      } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

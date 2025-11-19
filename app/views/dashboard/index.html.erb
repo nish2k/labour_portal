@@ -1,0 +1,378 @@
+<!-- app/views/dashboard/index.html.erb -->
+<% if @pending_approval %>
+  <!-- Pending Approval State -->
+  <div class="page-body">
+    <div class="container-xl d-flex flex-column justify-content-center">
+      <div class="empty">
+        <div class="empty-icon">
+          <i class="ti ti-clock" style="font-size: 5rem;"></i>
+        </div>
+        <p class="empty-title">Account Pending Approval</p>
+        <p class="empty-subtitle text-secondary">
+          Your <%= @user.is_a?(Employer) ? 'employer' : 'self-employed' %> account is currently pending approval from the Labour Department.
+          <br>You'll receive an email once your account has been reviewed.
+        </p>
+        <div class="empty-action">
+          <%= link_to edit_user_registration_path, class: 'btn btn-primary' do %>
+            <i class="ti ti-pencil me-1"></i>
+            Update <%= @user.is_a?(Employer) ? 'Company' : 'Profile' %> Information
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <!-- Approved Account - Normal Dashboard -->
+  <div class="page-header d-print-none">
+    <div class="container-xl">
+      <div class="row g-2 align-items-center">
+        <div class="col">
+          <div class="page-pretitle">Welcome back</div>
+          <h2 class="page-title">
+            <% if @user.is_a?(Employer) %>
+              <%= @company_name %>
+            <% else %>
+              <%= @business_name %>
+            <% end %>
+          </h2>
+        </div>
+        <% if @user.can_create_new_work_permit? %>
+          <div class="col-auto ms-auto d-print-none">
+            <div class="btn-list">
+              <%= link_to select_type_work_permits_path, class: 'btn btn-primary d-none d-sm-inline-block' do %>
+                <i class="ti ti-plus me-1"></i>
+                New <%= @user.is_a?(Employer) ? 'Work Permit' : 'Application' %>
+              <% end %>
+              <%= link_to select_type_work_permits_path, class: 'btn btn-primary btn-icon d-sm-none' do %>
+                <i class="ti ti-plus"></i>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="container-xl">
+      <!-- Statistics Cards -->
+      <div class="row row-deck row-cards">
+        <div class="col-sm-6 col-lg-3">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="subheader">
+                  Total <%= @user.is_a?(Employer) ? 'Work Permits' : 'Applications' %>
+                </div>
+              </div>
+              <div class="h1 mb-3"><%= @stats[:total_work_permits] %></div>
+              <div class="d-flex mb-2">
+                <div>Active: <%= @stats[:active_work_permits] %></div>
+              </div>
+              <div class="progress progress-sm">
+                <div class="progress-bar bg-primary" 
+                     style="width: <%= @stats[:total_work_permits] > 0 ? (@stats[:active_work_permits].to_f / @stats[:total_work_permits] * 100).round : 0 %>%" 
+                     role="progressbar">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="subheader">Pending Review</div>
+              </div>
+              <div class="h1 mb-3 text-yellow"><%= @stats[:pending_work_permits] %></div>
+              <div class="d-flex mb-2">
+                <div>Awaiting review</div>
+              </div>
+              <% if @stats[:pending_work_permits] > 0 %>
+                <div class="progress progress-sm">
+                  <div class="progress-bar bg-yellow" style="width: 100%" role="progressbar"></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="subheader">Approved Permits</div>
+              </div>
+              <div class="h1 mb-3 text-green"><%= @stats[:approved_work_permits] %></div>
+              <div class="d-flex mb-2">
+                <div>Currently valid</div>
+              </div>
+              <div class="progress progress-sm">
+                <div class="progress-bar bg-green" 
+                     style="width: <%= @stats[:total_work_permits] > 0 ? (@stats[:approved_work_permits].to_f / @stats[:total_work_permits] * 100).round : 0 %>%" 
+                     role="progressbar">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="subheader">Draft Applications</div>
+              </div>
+              <div class="h1 mb-3 text-secondary"><%= @stats[:draft_work_permits] %></div>
+              <div class="d-flex mb-2">
+                <div>Not yet submitted</div>
+              </div>
+              <% if @stats[:draft_work_permits] > 0 %>
+                <div class="progress progress-sm">
+                  <div class="progress-bar bg-secondary" style="width: 100%" role="progressbar"></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Self-Employed Limitation Notice -->
+      <% if @user.is_a?(SelfEmployed) && !@can_create_new %>
+        <div class="row mt-3">
+          <div class="col-12">
+            <div class="alert alert-info" role="alert">
+              <div class="d-flex">
+                <div>
+                  <i class="ti ti-info-circle icon alert-icon"></i>
+                </div>
+                <div>
+                  <h4 class="alert-title">Application Limit</h4>
+                  <div class="text-secondary">
+                    You already have an active work permit application. Self-employed applicants can only have one application at a time.
+                    <% if @stats[:approved_work_permits] > 0 %>
+                      You can apply for a renewal or variation once your current permit approaches its expiry date.
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Quick Actions -->
+      <div class="row mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Quick Actions</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <% if @user.can_create_new_work_permit? %>
+                  <div class="col-md-4">
+                    <%= link_to select_type_work_permits_path, class: 'card card-link card-link-pop' do %>
+                      <div class="card-body">
+                        <div class="row align-items-center">
+                          <div class="col-auto">
+                            <span class="avatar bg-primary-lt">
+                              <i class="ti ti-plus"></i>
+                            </span>
+                          </div>
+                          <div class="col">
+                            <div class="font-weight-medium">
+                              New <%= @user.is_a?(Employer) ? 'Work Permit' : 'Application' %>
+                            </div>
+                            <div class="text-secondary">
+                              <%= @user.is_a?(Employer) ? 'Submit a new work permit application' : 'Apply for a work permit' %>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+                
+                <div class="col-md-4">
+                  <%= link_to work_permits_path, class: 'card card-link card-link-pop' do %>
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="avatar bg-info-lt">
+                            <i class="ti ti-file-text"></i>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">View Applications</div>
+                          <div class="text-secondary">
+                            Check status of <%= @user.is_a?(Employer) ? 'work permits' : 'your application' %>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+                
+                <div class="col-md-4">
+                  <%= link_to edit_user_registration_path, class: 'card card-link card-link-pop' do %>
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="avatar bg-success-lt">
+                            <i class="ti ti-settings"></i>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            <%= @user.is_a?(Employer) ? 'Company Profile' : 'My Profile' %>
+                          </div>
+                          <div class="text-secondary">
+                            Update <%= @user.is_a?(Employer) ? 'company' : 'your' %> information
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Work Permit Applications -->
+      <% if @recent_work_permits.any? %>
+        <div class="row row-cards mt-3">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Work Permit Applications</h3>
+                <div class="card-actions">
+                  <%= link_to work_permits_path, class: 'btn btn-primary btn-sm' do %>
+                    View All
+                  <% end %>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Worker Name</th>
+                      <th>Job Title</th>
+                      <th>Status</th>
+                      <th>Submitted</th>
+                      <th class="w-1"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @recent_work_permits.each do |permit| %>
+                      <tr>
+                        <td><code><%= permit.reference_number %></code></td>
+                        <td><strong><%= permit.worker_full_name %></strong></td>
+                        <td><%= permit.job_title %></td>
+                        <td>
+                          <span class="badge <%= permit.status_badge_class %>-lt">
+                            <%= permit.status_display_name %>
+                          </span>
+                        </td>
+                        <td class="text-secondary">
+                          <% if permit.submitted_at %>
+                            <%= time_ago_in_words(permit.submitted_at) %> ago
+                          <% else %>
+                            Draft
+                          <% end %>
+                        </td>
+                        <td>
+                          <%= link_to work_permit_path(permit), class: 'btn btn-sm btn-primary' do %>
+                            View
+                          <% end %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Getting Started Guide (if no permits) -->
+      <% if @stats[:total_work_permits] == 0 %>
+        <div class="row row-cards mt-3">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Getting Started</h3>
+              </div>
+              <div class="card-body">
+                <h4>Welcome to the Labour Department Portal</h4>
+                <p>
+                  <% if @user.is_a?(Employer) %>
+                    You can now submit work permit applications for foreign workers. Here's how to get started:
+                  <% else %>
+                    You can now apply for your work permit. Here's how to get started:
+                  <% end %>
+                </p>
+                
+                <div class="steps">
+                  <div class="step-item">
+                    <div class="h4 m-0">1. Create Application</div>
+                    <div class="text-secondary">
+                      <% if @user.is_a?(Employer) %>
+                        Fill out the work permit application form with worker details
+                      <% else %>
+                        Fill out your work permit application form
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="h4 m-0">2. Upload Documents</div>
+                    <div class="text-secondary">
+                      Provide required documents (passport copy, 
+                      <% if @user.is_a?(Employer) %>
+                        CV, certificates, etc.)
+                      <% else %>
+                        business plan, certificates, etc.)
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="h4 m-0">3. Submit for Review</div>
+                    <div class="text-secondary">Submit your application to the Labour Department</div>
+                  </div>
+                  <div class="step-item">
+                    <div class="h4 m-0">4. Department Approvals</div>
+                    <div class="text-secondary">
+                      Wait for approvals from Immigration, 
+                      <% if @user.is_a?(Employer) %>
+                        Police, IRD, and Social Security
+                      <% else %>
+                        IRD, and Social Security
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="h4 m-0">5. Final Approval</div>
+                    <div class="text-secondary">Receive final approval from Labour Department</div>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <%= link_to select_type_work_permits_path, class: 'btn btn-primary' do %>
+                    <i class="ti ti-plus me-1"></i>
+                    Create Your First 
+                    <%= @user.is_a?(Employer) ? 'Work Permit Application' : 'Application' %>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

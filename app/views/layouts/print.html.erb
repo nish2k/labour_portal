@@ -1,0 +1,75 @@
+<!-- app/views/layouts/print.html.erb -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for?(:title) ? yield(:title) : "Work Permit Card" %></title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  
+  <style>
+    @page {
+      size: 5in 4in;
+      margin: 0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Times New Roman', Times, serif;
+      background: white;
+    }
+    
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      
+      .no-print {
+        display: none !important;
+      }
+    }
+    
+    @media screen {
+      body {
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      
+      .print-button {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        background: #206bc4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        z-index: 1000;
+      }
+      
+      .print-button:hover {
+        background: #1a5ba8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button onclick="window.print()" class="print-button no-print">
+    Print Permit
+  </button>
+  
+  <%= yield %>
+</body>
+</html>

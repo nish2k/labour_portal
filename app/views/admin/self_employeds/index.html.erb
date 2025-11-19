@@ -1,0 +1,156 @@
+<!-- app/views/admin/self_employeds/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Management</div>
+        <h2 class="page-title">Self-Employed</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Filter Tabs -->
+    <div class="card">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+          <li class="nav-item">
+            <%= link_to admin_self_employeds_path, class: "nav-link #{params[:status].blank? ? 'active' : ''}" do %>
+              All Self-Employed
+              <span class="badge bg-secondary-lt ms-2"><%= SelfEmployed.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_self_employeds_path(status: 'pending'), class: "nav-link #{params[:status] == 'pending' ? 'active' : ''}" do %>
+              Pending
+              <span class="badge bg-yellow-lt ms-2"><%= SelfEmployed.pending.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_self_employeds_path(status: 'approved'), class: "nav-link #{params[:status] == 'approved' ? 'active' : ''}" do %>
+              Approved
+              <span class="badge bg-green-lt ms-2"><%= SelfEmployed.approved.count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_self_employeds_path(status: 'rejected'), class: "nav-link #{params[:status] == 'rejected' ? 'active' : ''}" do %>
+              Rejected
+              <span class="badge bg-red-lt ms-2"><%= SelfEmployed.where(approval_status: :rejected).count %></span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to admin_self_employeds_path(status: 'suspended'), class: "nav-link #{params[:status] == 'suspended' ? 'active' : ''}" do %>
+              Suspended
+              <span class="badge bg-orange-lt ms-2"><%= SelfEmployed.where(approval_status: :suspended).count %></span>
+            <% end %>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card-body">
+        <!-- Search -->
+        <%= form_with url: admin_self_employeds_path, method: :get, class: 'mb-3' do |f| %>
+          <div class="input-group">
+            <%= f.text_field :search, value: params[:search], class: 'form-control', placeholder: 'Search by name, email, or national ID...' %>
+            <%= f.hidden_field :status, value: params[:status] %>
+            <button class="btn btn-primary" type="submit">
+              <i class="ti ti-search"></i> Search
+            </button>
+          </div>
+        <% end %>
+
+        <!-- Results Count -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-secondary">
+            Showing <%= @self_employeds.offset_value + 1 %>-<%= [@self_employeds.offset_value + @self_employeds.limit_value, @self_employeds.total_count].min %> of <%= @self_employeds.total_count %> self-employed
+          </div>
+        </div>
+
+        <!-- Table -->
+        <% if @self_employeds.any? %>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table table-striped">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Business Type</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th>Approved By</th>
+                  <th class="w-1"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @self_employeds.each do |self_employed| %>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <span class="avatar avatar-sm bg-cyan text-white me-2">
+                          <%= self_employed.full_name[0].upcase %>
+                        </span>
+                        <div>
+                          <strong><%= self_employed.full_name %></strong>
+                          <% if self_employed.national_id.present? %>
+                            <div class="small text-secondary"><%= self_employed.national_id %></div>
+                          <% end %>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div><%= self_employed.email %></div>
+                      <div class="small text-secondary"><%= self_employed.phone %></div>
+                    </td>
+                    <td><%= self_employed.business_type || 'N/A' %></td>
+                    <td>
+                      <% case self_employed.approval_status %>
+                      <% when 'pending' %>
+                        <span class="badge bg-yellow-lt">Pending</span>
+                      <% when 'approved' %>
+                        <span class="badge bg-green-lt">Approved</span>
+                      <% when 'rejected' %>
+                        <span class="badge bg-red-lt">Rejected</span>
+                      <% when 'suspended' %>
+                        <span class="badge bg-orange-lt">Suspended</span>
+                      <% end %>
+                    </td>
+                    <td class="text-secondary">
+                      <%= time_ago_in_words(self_employed.created_at) %> ago
+                    </td>
+                    <td class="text-secondary">
+                      <%= self_employed.approved_by&.full_name || '-' %>
+                    </td>
+                    <td>
+                      <%= link_to admin_self_employed_path(self_employed), class: 'btn btn-sm btn-primary' do %>
+                        <i class="ti ti-eye"></i> View
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <% if @self_employeds.total_pages > 1 %>
+            <div class="card-footer d-flex align-items-center">
+              <%= paginate @self_employeds %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="empty">
+            <div class="empty-icon">
+              <i class="ti ti-inbox"></i>
+            </div>
+            <p class="empty-title">No self-employed users found</p>
+            <p class="empty-subtitle text-secondary">
+              Try adjusting your filters or search query.
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

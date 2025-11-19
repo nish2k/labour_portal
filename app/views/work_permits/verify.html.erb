@@ -1,0 +1,182 @@
+<!-- app/views/work_permits/verify.html.erb -->
+<% content_for :title, "Verify Work Permit" %>
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">
+          Verify Work Permit
+        </h2>
+        <div class="text-secondary mt-1">
+          Enter the permit number to verify its authenticity
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-body">
+            <%= form_with url: verify_work_permits_path, method: :get, class: "mb-3" do |f| %>
+              <div class="mb-3">
+                <%= f.label :permit_number, "Work Permit Number", class: "form-label" %>
+                <%= f.text_field :permit_number, 
+                    class: "form-control form-control-lg", 
+                    placeholder: "e.g., WP-2025-000001",
+                    value: params[:permit_number],
+                    required: true %>
+                <small class="form-hint">Enter the permit number found on the work permit card</small>
+              </div>
+              
+              <%= f.submit "Verify Permit", class: "btn btn-primary w-100" %>
+            <% end %>
+
+            <% if params[:permit_number].present? %>
+              <hr class="my-4">
+              
+              <% case @status %>
+              <% when :valid %>
+                <div class="alert alert-success" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-check icon alert-icon"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title"><%= @message %></h4>
+                      <div class="text-secondary">This work permit is valid and has been issued by the Labour Department.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <strong>Permit Number:</strong><br>
+                    <%= @work_permit.permit_number %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Reference Number:</strong><br>
+                    <%= @work_permit.reference_number %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Status:</strong><br>
+                    <%= status_badge(@work_permit.status) %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Worker Name:</strong><br>
+                    <%= @work_permit.worker_full_name %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Nationality:</strong><br>
+                    <%= @work_permit.worker_nationality %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Job Title:</strong><br>
+                    <%= @work_permit.job_title %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Applicant:</strong><br>
+                    <%= @work_permit.applicant_name %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Issued Date:</strong><br>
+                    <%= @work_permit.issued_at&.strftime("%B %d, %Y") || "N/A" %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Expires:</strong><br>
+                    <%= @work_permit.expires_at&.strftime("%B %d, %Y") || "N/A" %>
+                  </div>
+                </div>
+
+              <% when :expired %>
+                <div class="alert alert-danger" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-alert-circle icon alert-icon"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title"><%= @message %></h4>
+                      <div class="text-secondary">
+                        This work permit expired on <%= @work_permit.expires_at&.strftime("%B %d, %Y") %>.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <strong>Permit Number:</strong><br>
+                    <%= @work_permit.permit_number %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Worker Name:</strong><br>
+                    <%= @work_permit.worker_full_name %>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <strong>Expired On:</strong><br>
+                    <%= @work_permit.expires_at&.strftime("%B %d, %Y") %>
+                  </div>
+                </div>
+
+              <% when :pending_issuance %>
+                <div class="alert alert-warning" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-alert-triangle icon alert-icon"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title"><%= @message %></h4>
+                      <div class="text-secondary">
+                        This work permit has been approved but is pending issuance.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              <% when :invalid %>
+                <div class="alert alert-warning" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-alert-triangle icon alert-icon"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title"><%= @message %></h4>
+                      <div class="text-secondary">
+                        This work permit is not currently active.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              <% when :not_found %>
+                <div class="alert alert-danger" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-x icon alert-icon"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title"><%= @message %></h4>
+                      <div class="text-secondary">
+                        No work permit found with permit number: <strong><%= params[:permit_number] %></strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="text-center mt-4 text-secondary">
+          <small>
+            If you believe there is an error, please contact the Labour Department.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

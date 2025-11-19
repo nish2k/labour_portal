@@ -1,0 +1,215 @@
+<!-- app/views/admin/dashboard/department_dashboard.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle"><%= current_user.department_name %></div>
+        <h2 class="page-title">Department Dashboard</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Statistics Cards -->
+    <div class="row row-deck row-cards">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Pending Reviews</div>
+            </div>
+            <div class="h1 mb-3 text-yellow">
+              <%= WorkPermitApproval.where(department: current_user.dept, status: :pending).count %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>Requires Your Action</div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-yellow" style="width: 100%" role="progressbar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Approved</div>
+            </div>
+            <div class="h1 mb-3 text-green">
+              <%= WorkPermitApproval.where(department: current_user.dept, status: :approved).count %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>Applications Approved</div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-green" style="width: 100%" role="progressbar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Rejected</div>
+            </div>
+            <div class="h1 mb-3 text-red">
+              <%= WorkPermitApproval.where(department: current_user.dept, status: :rejected).count %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>Applications Rejected</div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-red" style="width: 100%" role="progressbar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Total Assigned</div>
+            </div>
+            <div class="h1 mb-3">
+              <%= WorkPermitApproval.where(department: current_user.dept).count %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>All Applications</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row row-cards mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <%= link_to admin_department_work_permit_approvals_path(status: 'pending'), class: 'btn btn-lg btn-block w-100 btn-yellow' do %>
+                  <i class="ti ti-clock me-2"></i>
+                  Pending Reviews
+                  <% pending = WorkPermitApproval.where(department: current_user.dept, status: :pending).count %>
+                  <% if pending > 0 %>
+                    <span class="badge bg-white text-yellow ms-2"><%= pending %></span>
+                  <% end %>
+                <% end %>
+              </div>
+              <div class="col-md-6 mb-3">
+                <%= link_to admin_department_work_permit_approvals_path, class: 'btn btn-lg btn-block w-100 btn-outline-primary' do %>
+                  <i class="ti ti-list me-2"></i>
+                  All My Approvals
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals -->
+    <% pending_approvals = WorkPermitApproval.includes(work_permit: :applicant)
+                                             .where(department: current_user.dept, status: :pending)
+                                             .order(created_at: :desc)
+                                             .limit(10) %>
+    <% if pending_approvals.any? %>
+      <div class="row row-cards mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Applications Requiring Your Review</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Applicant</th>
+                    <th>Worker</th>
+                    <th>Job Title</th>
+                    <th>Received</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% pending_approvals.each do |approval| %>
+                    <% permit = approval.work_permit %>
+                    <tr>
+                      <td><code><%= permit.reference_number %></code></td>
+                      <td><%= permit.applicant_name %></td>
+                      <td><%= permit.worker_full_name %></td>
+                      <td><%= permit.job_title %></td>
+                      <td class="text-secondary">
+                        <%= time_ago_in_words(approval.created_at) %> ago
+                      </td>
+                      <td>
+                        <%= link_to 'Review', admin_department_work_permit_approval_path(approval), class: 'btn btn-sm btn-primary' %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-footer">
+              <%= link_to 'View All Pending Reviews →', admin_department_work_permit_approvals_path(status: 'pending') %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <div class="row row-cards mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="empty">
+              <div class="empty-icon">
+                <i class="ti ti-check-circle"></i>
+              </div>
+              <p class="empty-title">All caught up!</p>
+              <p class="empty-subtitle text-secondary">
+                You don't have any pending work permit applications to review at the moment.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- System Information -->
+    <div class="row row-cards mt-3">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Registered Employers</h3>
+          </div>
+          <div class="card-body">
+            <div class="h2 mb-0"><%= Employer.where(approval_status: :approved).count %></div>
+            <div class="text-secondary">Active approved employers in the system</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Self-Employed</h3>
+          </div>
+          <div class="card-body">
+            <div class="h2 mb-0"><%= SelfEmployed.where(approval_status: :approved).count %></div>
+            <div class="text-secondary">Active self-employed individuals</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

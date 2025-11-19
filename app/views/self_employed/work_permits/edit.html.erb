@@ -1,0 +1,26 @@
+<!-- app/views/self_employed/work_permits/edit.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to self_employed_work_permit_path(@work_permit), class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back
+        <% end %>
+        <h2 class="page-title">Edit Work Permit Application</h2>
+        <div class="text-secondary"><%= @work_permit.reference_number %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <%= render 'shared/work_permit_form',
+               work_permit: @work_permit,
+               form_url: self_employed_work_permit_path(@work_permit),
+               is_employer: false,
+               is_self_employed: true,
+               submit_text: 'Update Application',
+               cancel_url: self_employed_work_permit_path(@work_permit) %>
+  </div>
+</div>

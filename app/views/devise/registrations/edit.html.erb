@@ -1,0 +1,150 @@
+<!-- app/views/devise/registrations/edit.html.erb -->
+<% content_for :title, "Account Settings" %>
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">
+          Account Settings
+        </h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Edit Profile</h3>
+          </div>
+          <div class="card-body">
+            <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }, data: { turbo: false }) do |f| %>
+              <%= f.error_notification %>
+
+              <%= f.input :email, required: true, input_html: { autocomplete: 'email' } %>
+
+              <% if current_user.is_a?(Admin) %>
+                <%= f.input :full_name, required: true %>
+              <% elsif current_user.is_a?(Employer) %>
+                <%= f.input :company_name, required: true %>
+                <%= f.input :registration_number, label: 'Business Registration Number' %>
+                <%= f.input :industry,
+                            collection: ['Technology', 'Construction', 'Tourism', 'Healthcare', 'Education', 'Finance', 'Retail', 'Manufacturing', 'Agriculture', 'Other'],
+                            prompt: 'Select industry' %>
+                <%= f.input :employee_count, label: 'Number of Employees' %>
+              <% elsif current_user.is_a?(SelfEmployed) %>
+                <%= f.input :full_name, required: true %>
+                <%= f.input :national_id, label: 'National ID' %>
+                <%= f.input :business_type %>
+                <%= f.input :business_description, as: :text, input_html: { rows: 4 } %>
+              <% end %>
+
+              <%= f.input :phone, label: 'Phone Number', required: true %>
+              <%= f.input :street_address %>
+              <%= f.input :city %>
+              <%= f.input :postal_code %>
+              <%= f.input :country %>
+
+              <hr class="my-4">
+
+              <h3 class="card-title">Change Password</h3>
+              <p class="text-secondary">Leave blank if you don't want to change it</p>
+
+              <%= f.input :password,
+                          label: 'New Password',
+                          hint: 'Leave it blank if you don\'t want to change it',
+                          required: false,
+                          input_html: { autocomplete: 'new-password' } %>
+
+              <%= f.input :password_confirmation,
+                          label: 'Confirm New Password',
+                          required: false,
+                          input_html: { autocomplete: 'new-password' } %>
+
+              <%= f.input :current_password,
+                          hint: 'We need your current password to confirm changes',
+                          required: true,
+                          input_html: { autocomplete: 'current-password' } %>
+
+              <div class="form-footer">
+                <%= f.button :submit, "Update Account", class: 'btn btn-primary' %>
+                <%= link_to "Back", :back, class: 'btn btn-link' %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Account Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Account Type</label>
+              <div>
+                <% if current_user.is_a?(Admin) %>
+                  <span class="badge bg-primary">Admin</span>
+                  <span class="badge bg-info"><%= current_user.department_name %></span>
+                <% elsif current_user.is_a?(Employer) %>
+                  <span class="badge bg-blue">Employer</span>
+                <% elsif current_user.is_a?(SelfEmployed) %>
+                  <span class="badge bg-cyan">Self-Employed</span>
+                <% end %>
+              </div>
+            </div>
+
+            <% if current_user.needs_approval? %>
+              <div class="mb-3">
+                <label class="form-label">Approval Status</label>
+                <div>
+                  <% case current_user.approval_status %>
+                  <% when 'pending' %>
+                    <span class="badge bg-yellow">Pending Approval</span>
+                  <% when 'approved' %>
+                    <span class="badge bg-green">Approved</span>
+                  <% when 'rejected' %>
+                    <span class="badge bg-red">Rejected</span>
+                  <% when 'suspended' %>
+                    <span class="badge bg-orange">Suspended</span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="mb-3">
+              <label class="form-label">Member Since</label>
+              <div><%= current_user.created_at.strftime('%B %d, %Y') %></div>
+            </div>
+
+            <% if current_user.last_sign_in_at %>
+              <div class="mb-3">
+                <label class="form-label">Last Sign In</label>
+                <div><%= time_ago_in_words(current_user.last_sign_in_at) %> ago</div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title text-danger">Danger Zone</h3>
+          </div>
+          <div class="card-body">
+            <p class="text-secondary">Once you delete your account, there is no going back. Please be certain.</p>
+            <%= button_to "Delete Account",
+                          registration_path(resource_name),
+                          data: { turbo: false, confirm: "Are you sure you want to delete your account? This action cannot be undone." },
+                          method: :delete,
+                          class: 'btn btn-danger w-100' %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

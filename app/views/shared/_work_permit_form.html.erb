@@ -1,0 +1,514 @@
+<!-- app/views/shared/_work_permit_form.html.erb -->
+<%= simple_form_for work_permit, url: form_url do |f| %>
+  <%= f.error_notification %>
+  
+  <!-- Hidden permit type field -->
+  <%= f.hidden_field :permit_type %>
+  <%= f.hidden_field :original_permit_id if work_permit.original_permit_id.present? %>
+  
+  <!-- Show permit type badge -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <span class="avatar <%= work_permit.permit_type_badge_class %>">
+            <i class="<%= work_permit.permit_type_icon %>"></i>
+          </span>
+        </div>
+        <div class="col">
+          <h4 class="mb-0"><%= work_permit.permit_type_display %></h4>
+          <div class="text-secondary">
+            Reference: <%= work_permit.reference_number || 'Will be assigned upon save' %>
+            <% if work_permit.type_renewal_variation? && work_permit.original_permit %>
+              <br>Renewing: <%= work_permit.original_permit.permit_number %>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-auto">
+          <span class="badge badge-lg bg-blue-lt">
+            Valid for 1 Year
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- RENEWAL/VARIATION SPECIFIC SECTION -->
+  <!-- ============================================ -->
+  <% if work_permit.type_renewal_variation? %>
+    <div class="card mb-3">
+      <div class="card-header bg-green-lt">
+        <h3 class="card-title">
+          <i class="ti ti-refresh me-2"></i>
+          Renewal Options
+        </h3>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          <i class="ti ti-info-circle me-2"></i>
+          <strong>How it works:</strong> All fields below are pre-filled from your current permit. 
+          Choose "Renewal Only" to keep everything the same, or choose "With Variations" and update any fields that need to change.
+        </div>
+        
+        <%= f.input :renewal_type,
+                    collection: [
+                      ['Renewal Only (keep everything the same)', 'renewal_only'],
+                      ['Renewal with Variations (make changes)', 'with_variations']
+                    ],
+                    as: :radio_buttons,
+                    required: true,
+                    label: 'What type of renewal is this?' %>
+        
+        <div id="variation-fields" style="<%= work_permit.renewal_type == 'renewal_only' ? 'display:none;' : '' %>">
+          <hr class="my-4">
+          
+          <h4 class="mb-3">Variation Details</h4>
+          
+          <%= f.input :variation_reason, 
+                      as: :text, 
+                      input_html: { rows: 4 },
+                      required: false,
+                      hint: 'Explain why these changes are needed',
+                      label: 'Reason for Variations' %>
+          
+          <%= f.input :variation_effective_date,
+                      as: :date,
+                      html5: true,
+                      input_html: { 
+                        class: 'form-control',
+                        min: Date.today.to_s
+                      },
+                      required: false,
+                      label: 'Requested Effective Date for Changes',
+                      hint: 'When should the changes take effect?' %>
+          
+          <div class="alert alert-warning mt-3">
+            <i class="ti ti-alert-triangle me-2"></i>
+            <strong>Note:</strong> After saving, the system will automatically detect which fields you changed and track them as variations.
+            You may need to upload additional supporting documents based on the changes.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const renewalTypeInputs = document.querySelectorAll('input[name="work_permit[renewal_type]"]');
+        const variationFields = document.getElementById('variation-fields');
+        
+        renewalTypeInputs.forEach(input => {
+          input.addEventListener('change', function() {
+            if (this.value === 'with_variations') {
+              variationFields.style.display = 'block';
+            } else {
+              variationFields.style.display = 'none';
+            }
+          });
+        });
+      });
+    </script>
+  <% end %>
+
+  <!-- ============================================ -->
+  <!-- EXEMPTION SPECIFIC SECTION -->
+  <!-- ============================================ -->
+  <% if work_permit.type_exemption? %>
+    <div class="card mb-3">
+      <div class="card-header bg-yellow-lt">
+        <h3 class="card-title">
+          <i class="ti ti-shield-check me-2"></i>
+          Exemption Details
+        </h3>
+      </div>
+      <div class="card-body">
+        <%= f.input :exemption_category,
+                    collection: WorkPermit::EXEMPTION_CATEGORIES.map { |k, v| [v, k] },
+                    prompt: 'Select exemption category',
+                    required: true,
+                    hint: 'Choose the category that best describes your exemption',
+                    input_html: { id: 'exemption-category-select' } %>
+        
+        <%= f.input :exemption_reason, 
+                    as: :text, 
+                    input_html: { rows: 5 },
+                    required: true,
+                    hint: 'Provide a brief summary of why you qualify for this exemption',
+                    label: 'Exemption Reason (Summary)' %>
+        
+        <%= f.input :exemption_justification,
+                    as: :text,
+                    input_html: { rows: 8 },
+                    required: true,
+                    hint: 'Provide detailed justification with supporting evidence',
+                    label: 'Detailed Justification' %>
+        
+        <!-- Investor-specific fields -->
+        <div id="investor-fields" style="display:none;">
+          <hr class="my-4">
+          <h4 class="mb-3">Investment Details</h4>
+          
+          <%= f.input :investment_amount,
+                      as: :decimal,
+                      input_html: { step: '0.01', min: '0' },
+                      label: 'Investment Amount (USD)',
+                      hint: 'Total amount of investment in US Dollars',
+                      wrapper_html: { id: 'investment-amount-field' } %>
+          
+          <%= f.input :investment_description,
+                      as: :text,
+                      input_html: { rows: 5 },
+                      label: 'Investment Description',
+                      hint: 'Describe the nature of the investment, business activities, and economic impact',
+                      wrapper_html: { id: 'investment-description-field' } %>
+        </div>
+        
+        <!-- Key Personnel fields -->
+        <div id="key-personnel-fields" style="display:none;">
+          <hr class="my-4">
+          <h4 class="mb-3">Key Personnel Details</h4>
+          
+          <%= f.input :key_personnel_role,
+                      label: 'Role/Position',
+                      hint: 'Specify the key role or position (e.g., CEO, CFO, Technical Director)',
+                      wrapper_html: { id: 'key-personnel-role-field' } %>
+        </div>
+        
+        <!-- Technical Expert fields -->
+        <div id="technical-expert-fields" style="display:none;">
+          <hr class="my-4">
+          <h4 class="mb-3">Technical Expertise Details</h4>
+          
+          <%= f.input :technical_expertise,
+                      as: :text,
+                      input_html: { rows: 6 },
+                      label: 'Technical Expertise',
+                      hint: 'Describe your technical skills, qualifications, certifications, and why they are unique/needed',
+                      wrapper_html: { id: 'technical-expertise-field' } %>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const categorySelect = document.getElementById('exemption-category-select');
+        const investorFields = document.getElementById('investor-fields');
+        const keyPersonnelFields = document.getElementById('key-personnel-fields');
+        const technicalExpertFields = document.getElementById('technical-expert-fields');
+        
+        function toggleExemptionFields() {
+          const category = categorySelect.value;
+          
+          // Hide all
+          investorFields.style.display = 'none';
+          keyPersonnelFields.style.display = 'none';
+          technicalExpertFields.style.display = 'none';
+          
+          // Show relevant fields
+          if (category.startsWith('investor_')) {
+            investorFields.style.display = 'block';
+          } else if (category === 'key_personnel') {
+            keyPersonnelFields.style.display = 'block';
+          } else if (category === 'technical_expert') {
+            technicalExpertFields.style.display = 'block';
+          }
+        }
+        
+        categorySelect.addEventListener('change', toggleExemptionFields);
+        toggleExemptionFields(); // Run on page load
+      });
+    </script>
+  <% end %>
+
+  <!-- ============================================ -->
+  <!-- PERMIT DURATION (ALL TYPES) -->
+  <!-- ============================================ -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3 class="card-title">Permit Duration (1 Year)</h3>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info mb-3">
+        <i class="ti ti-calendar me-2"></i>
+        All work permits in Montserrat are valid for exactly <strong>1 year</strong> from the requested start date.
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <%= f.input :requested_start_date,
+                      as: :date,
+                      html5: true,
+                      input_html: { 
+                        class: 'form-control',
+                        min: Date.today.to_s,
+                        id: 'start-date-input'
+                      },
+                      required: true,
+                      label: 'Requested Start Date',
+                      hint: work_permit.type_renewal_variation? && work_permit.original_permit&.expires_at ? 
+                            "Original permit expires: #{work_permit.original_permit.expires_at.strftime('%B %d, %Y')}" : 
+                            'When should this permit become effective?' %>
+        </div>
+        <div class="col-md-6">
+          <%= f.input :requested_end_date,
+                      as: :date,
+                      html5: true,
+                      input_html: { 
+                        class: 'form-control',
+                        readonly: true,
+                        id: 'end-date-input'
+                      },
+                      required: true,
+                      label: 'End Date (Automatically Calculated)',
+                      hint: 'This is automatically set to 1 year from start date' %>
+        </div>
+      </div>
+      
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const startDateInput = document.getElementById('start-date-input');
+          const endDateInput = document.getElementById('end-date-input');
+          
+          function calculateEndDate() {
+            if (startDateInput.value) {
+              const startDate = new Date(startDateInput.value);
+              const endDate = new Date(startDate);
+              endDate.setFullYear(endDate.getFullYear() + 1);
+              endDate.setDate(endDate.getDate() - 1); // Subtract 1 day
+              
+              const year = endDate.getFullYear();
+              const month = String(endDate.getMonth() + 1).padStart(2, '0');
+              const day = String(endDate.getDate()).padStart(2, '0');
+              
+              endDateInput.value = `${year}-${month}-${day}`;
+            }
+          }
+          
+          startDateInput.addEventListener('change', calculateEndDate);
+          calculateEndDate(); // Run on page load
+        });
+      </script>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- WORKER INFORMATION (ALL TYPES) -->
+  <!-- ============================================ -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3 class="card-title">Worker Information</h3>
+      <% if work_permit.type_renewal_variation? %>
+        <div class="card-subtitle">Pre-filled from current permit - update if changed</div>
+      <% end %>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <%= f.input :worker_first_name, required: true, label: 'First Name' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :worker_middle_name, label: 'Middle Name' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :worker_last_name, required: true, label: 'Last Name' %>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <%= f.input :worker_nationality, 
+                      as: :country,
+                      priority_countries: ["MS", "GB", "US", "CA", "JM", "TT", "BB"], 
+                      required: true,
+                      label: 'Nationality' %>
+        </div>
+        <div class="col-md-6">
+          <%= f.input :worker_passport_number, 
+                      required: true,
+                      label: 'Passport Number',
+                      hint: work_permit.type_renewal_variation? ? 'Cannot be changed in renewal' : nil,
+                      input_html: work_permit.type_renewal_variation? ? { readonly: true } : {} %>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <%= f.input :worker_date_of_birth, 
+                      required: true,
+                      as: :date,
+                      html5: true,
+                      label: 'Date of Birth',
+                      input_html: { 
+                        class: 'form-control',
+                        max: (Date.today - 18.years).to_s
+                      } %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :worker_email, 
+                      as: :email,
+                      label: 'Email',
+                      hint: 'Optional but recommended for communications' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :worker_phone,
+                      label: 'Phone Number',
+                      hint: 'Include country code (e.g., +1-664-xxx-xxxx)' %>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-8">
+          <%= f.input :worker_current_address, 
+                      as: :text, 
+                      input_html: { rows: 3 },
+                      label: 'Current Residential Address',
+                      hint: 'Full address where worker currently resides' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :worker_gender, 
+                      collection: [['Male', 'male'], ['Female', 'female'], ['Other', 'other']],
+                      prompt: 'Select gender',
+                      label: 'Gender',
+                      required: true %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- JOB INFORMATION (ALL TYPES) -->
+  <!-- ============================================ -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3 class="card-title">Job Information</h3>
+      <% if work_permit.type_renewal_variation? %>
+        <div class="card-subtitle">Pre-filled from current permit - update if changed</div>
+      <% end %>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-12">
+          <%= f.input :job_title, 
+                      required: true,
+                      label: 'Job Title / Position',
+                      hint: 'Official job title or position name' %>
+        </div>
+      </div>
+
+      <%= f.input :job_description, 
+                  required: true, 
+                  as: :text, 
+                  input_html: { rows: 6 },
+                  label: 'Detailed Job Description',
+                  hint: 'Provide a comprehensive description of duties, responsibilities, and requirements' %>
+
+      <div class="row">
+        <div class="col-md-4">
+          <%= f.input :proposed_salary, 
+                      required: true, 
+                      as: :decimal,
+                      input_html: { step: '0.01', min: '0' },
+                      label: 'Salary Amount' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :salary_currency, 
+                      collection: [
+                        ['XCD (East Caribbean Dollar)', 'XCD'], 
+                        ['USD (US Dollar)', 'USD'], 
+                        ['GBP (British Pound)', 'GBP']
+                      ],
+                      required: true,
+                      label: 'Currency' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :salary_period, 
+                      collection: WorkPermit.salary_periods.keys.map { |k| [k.humanize, k] },
+                      required: true,
+                      label: 'Pay Period' %>
+        </div>
+      </div>
+
+      <%= f.input :workplace_address, 
+                  required: true, 
+                  as: :text, 
+                  input_html: { rows: 3 },
+                  label: 'Workplace Address',
+                  hint: 'Physical address where work will be performed' %>
+      
+      <%= f.input :special_skills_required, 
+                  as: :text, 
+                  input_html: { rows: 4 },
+                  label: 'Special Skills, Qualifications, or Certifications',
+                  hint: 'List any special skills, qualifications, licenses, or certifications required or possessed' %>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- APPLICATION DETAILS (FIRST TIME & EXEMPTION) -->
+  <!-- ============================================ -->
+  <% unless work_permit.type_renewal_variation? %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Application Details</h3>
+      </div>
+      <div class="card-body">
+        <%= f.input :reason_for_hire, 
+                    required: true, 
+                    as: :text, 
+                    input_html: { rows: 6 },
+                    label: 'Reason for Hiring This Worker',
+                    hint: 'Explain why this specific worker is being hired and what need they fulfill' %>
+
+        <% if is_employer && work_permit.type_first_time? %>
+          <%= f.input :local_recruitment_efforts, 
+                      required: true, 
+                      as: :text, 
+                      input_html: { rows: 6 },
+                      label: 'Local Recruitment Efforts',
+                      hint: 'Describe in detail what efforts were made to recruit locally before hiring a foreign worker (job postings, interviews conducted, why local candidates were not suitable, etc.)' %>
+        <% end %>
+
+        <% if is_self_employed && work_permit.type_first_time? %>
+          <%= f.input :business_plan, 
+                      as: :text, 
+                      input_html: { rows: 10 },
+                      required: true,
+                      label: 'Business Plan',
+                      hint: 'Provide a comprehensive business plan including: nature of business, target market, services/products offered, competitive advantages, marketing strategy, and operational plans' %>
+          
+          <%= f.input :projected_income, 
+                      as: :text, 
+                      input_html: { rows: 5 },
+                      label: 'Projected Income/Revenue',
+                      hint: 'Provide detailed financial projections for the first year including expected revenue, expenses, and profit' %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Form Footer -->
+  <div class="card">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col">
+          <% if work_permit.type_renewal_variation? %>
+            <div class="text-secondary small">
+              <i class="ti ti-info-circle me-1"></i>
+              After saving, you'll need to upload required documents and then submit the application for review.
+              The system will automatically detect any changes you made.
+            </div>
+          <% else %>
+            <div class="text-secondary small">
+              <i class="ti ti-info-circle me-1"></i>
+              After saving, you'll need to upload all required documents before submitting the application.
+            </div>
+          <% end %>
+        </div>
+        <div class="col-auto">
+          <%= f.button :submit, submit_text, class: 'btn btn-primary btn-lg' %>
+          <%= link_to 'Cancel', cancel_url, class: 'btn btn-link' %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

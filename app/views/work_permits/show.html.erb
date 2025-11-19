@@ -1,0 +1,646 @@
+<div class="page-header">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">
+          Work Permit Application #<%= @work_permit.id %>
+        </h2>
+        <div class="text-secondary mt-1">
+          <%= @work_permit.permit_type_display %> | 
+          <span class="badge <%= @work_permit.status_badge_class %>">
+            <%= @work_permit.status_display_name %>
+          </span>
+        </div>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <%= link_to work_permits_path, class: "btn" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></svg>
+            Back to List
+          <% end %>
+          
+          <% if @work_permit.can_edit? %>
+            <%= link_to edit_work_permit_path(@work_permit), class: "btn btn-primary" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" /><path d="M16 5l3 3" /></svg>
+              Edit Application
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Application Information -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Application Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="datagrid">
+              <div class="datagrid-item">
+                <div class="datagrid-title">Reference Number</div>
+                <div class="datagrid-content"><%= @work_permit.reference_number %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Permit Type</div>
+                <div class="datagrid-content">
+                  <span class="badge <%= @work_permit.permit_type_badge_class %>">
+                    <%= @work_permit.permit_type_display %>
+                  </span>
+                </div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Applicant</div>
+                <div class="datagrid-content"><%= @work_permit.applicant_name %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Applicant Type</div>
+                <div class="datagrid-content">
+                  <%= @work_permit.applicant_is_employer? ? 'Employer' : 'Self-Employed' %>
+                </div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Status</div>
+                <div class="datagrid-content">
+                  <span class="badge <%= @work_permit.status_badge_class %>">
+                    <%= @work_permit.status_display_name %>
+                  </span>
+                </div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Application Date</div>
+                <div class="datagrid-content"><%= @work_permit.created_at.strftime("%B %d, %Y") %></div>
+              </div>
+              
+              <% if @work_permit.submitted_at.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Submitted Date</div>
+                  <div class="datagrid-content"><%= @work_permit.submitted_at.strftime("%B %d, %Y") %></div>
+                </div>
+              <% end %>
+              
+              <% if @work_permit.permit_number.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Permit Number</div>
+                  <div class="datagrid-content"><strong><%= @work_permit.permit_number %></strong></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Renewal/Variation Info (if applicable) -->
+        <% if @work_permit.type_renewal_variation? && @work_permit.original_permit %>
+          <div class="card mt-3">
+            <div class="card-header">
+              <h3 class="card-title">
+                <% if @work_permit.has_variations? %>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon text-cyan me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg>
+                  Renewal with Variations
+                <% else %>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon text-green me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg>
+                  Renewal Information
+                <% end %>
+              </h3>
+            </div>
+            <div class="card-body">
+              <div class="datagrid">
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Original Permit</div>
+                  <div class="datagrid-content">
+                    <%= link_to @work_permit.original_permit.permit_number || "Permit ##{@work_permit.original_permit.id}", 
+                                work_permit_path(@work_permit.original_permit) %>
+                  </div>
+                </div>
+                
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Renewal Type</div>
+                  <div class="datagrid-content">
+                    <% if @work_permit.has_variations? %>
+                      <span class="badge bg-cyan">With Variations</span>
+                    <% else %>
+                      <span class="badge bg-green">Renewal Only</span>
+                    <% end %>
+                  </div>
+                </div>
+                
+                <% if @work_permit.original_permit.expires_at %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Original Permit Expires</div>
+                    <div class="datagrid-content">
+                      <%= @work_permit.original_permit.expires_at.strftime("%B %d, %Y") %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              
+              <% if @work_permit.has_variations? && @work_permit.changes_requested.present? %>
+                <hr class="my-3">
+                <h4 class="mb-3">Changes Requested</h4>
+                <div class="list-group">
+                  <% @work_permit.changes_requested.each do |field, change| %>
+                    <div class="list-group-item">
+                      <div class="row">
+                        <div class="col-md-4">
+                          <strong><%= field.humanize %></strong>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="text-secondary">
+                            <small>From:</small> <%= change['old'] %>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="text-primary">
+                            <small>To:</small> <%= change['new'] %>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Exemption Info (if applicable) -->
+        <% if @work_permit.type_exemption? %>
+          <div class="card mt-3">
+            <div class="card-header">
+              <h3 class="card-title">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon text-yellow me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /><path d="M9 12l2 2l4 -4" /></svg>
+                Exemption Information
+              </h3>
+            </div>
+            <div class="card-body">
+              <div class="datagrid">
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Exemption Category</div>
+                  <div class="datagrid-content">
+                    <span class="badge bg-yellow"><%= @work_permit.exemption_category_display %></span>
+                  </div>
+                </div>
+                
+                <% if @work_permit.exemption_reason.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Reason</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.exemption_reason) %></div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.exemption_justification.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Justification</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.exemption_justification) %></div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.investment_amount.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Investment Amount</div>
+                    <div class="datagrid-content">
+                      <%= number_to_currency(@work_permit.investment_amount, unit: "$", precision: 0) %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Worker Information -->
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Worker Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="datagrid">
+              <div class="datagrid-item">
+                <div class="datagrid-title">Full Name</div>
+                <div class="datagrid-content"><%= @work_permit.worker_full_name %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Date of Birth</div>
+                <div class="datagrid-content">
+                  <%= @work_permit.worker_date_of_birth&.strftime("%B %d, %Y") %>
+                  <% if @work_permit.worker_age %>
+                    <span class="text-secondary">(Age <%= @work_permit.worker_age %>)</span>
+                  <% end %>
+                </div>
+              </div>
+              
+              <% if @work_permit.worker_gender.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Gender</div>
+                  <div class="datagrid-content"><%= @work_permit.worker_gender %></div>
+                </div>
+              <% end %>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Nationality</div>
+                <div class="datagrid-content"><%= @work_permit.worker_nationality %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Passport Number</div>
+                <div class="datagrid-content"><%= @work_permit.worker_passport_number %></div>
+              </div>
+              
+              <% if @work_permit.worker_email.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Contact Email</div>
+                  <div class="datagrid-content"><%= @work_permit.worker_email %></div>
+                </div>
+              <% end %>
+              
+              <% if @work_permit.worker_phone.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Contact Phone</div>
+                  <div class="datagrid-content"><%= @work_permit.worker_phone %></div>
+                </div>
+              <% end %>
+              
+              <% if @work_permit.worker_current_address.present? %>
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Current Address</div>
+                  <div class="datagrid-content"><%= simple_format(@work_permit.worker_current_address) %></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Details -->
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Job Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="datagrid">
+              <div class="datagrid-item">
+                <div class="datagrid-title">Job Title</div>
+                <div class="datagrid-content"><%= @work_permit.job_title %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Job Description</div>
+                <div class="datagrid-content"><%= simple_format(@work_permit.job_description) %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Proposed Salary</div>
+                <div class="datagrid-content">
+                  <%= number_to_currency(@work_permit.proposed_salary, unit: @work_permit.salary_currency.presence || "XCD") %>
+                  <span class="text-secondary">/ <%= @work_permit.salary_period.humanize %></span>
+                </div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Employment Start Date</div>
+                <div class="datagrid-content"><%= @work_permit.employment_start_date&.strftime("%B %d, %Y") %></div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Employment Duration</div>
+                <div class="datagrid-content">
+                  <%= @work_permit.employment_duration %> <%= @work_permit.duration_unit.humanize %>
+                </div>
+              </div>
+              
+              <div class="datagrid-item">
+                <div class="datagrid-title">Workplace Address</div>
+                <div class="datagrid-content"><%= simple_format(@work_permit.workplace_address) %></div>
+              </div>
+            </div>
+
+            <!-- Employer-specific fields -->
+            <% if @work_permit.applicant_is_employer? %>
+              <hr class="my-3">
+              <h4 class="mb-3">Employer Information</h4>
+              <div class="datagrid">
+                <% if @work_permit.reason_for_hire.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Reason for Hire</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.reason_for_hire) %></div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.local_recruitment_efforts.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Local Recruitment Efforts</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.local_recruitment_efforts) %></div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.special_skills_required.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Special Skills Required</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.special_skills_required) %></div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <!-- Self-employed specific fields -->
+            <% if @work_permit.applicant_is_self_employed? %>
+              <hr class="my-3">
+              <h4 class="mb-3">Business Information</h4>
+              <div class="datagrid">
+                <% if @work_permit.business_plan.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Business Plan</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.business_plan) %></div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.projected_income.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Projected Income</div>
+                    <div class="datagrid-content"><%= simple_format(@work_permit.projected_income) %></div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Uploaded Documents</h3>
+          </div>
+          <div class="list-group list-group-flush">
+            <% if @work_permit.work_permit_documents.any? %>
+              <% @work_permit.work_permit_documents.each do |doc| %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /></svg>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">
+                        <strong><%= doc.document_type.humanize %></strong>
+                      </div>
+                      <% if doc.description.present? %>
+                        <div class="text-secondary text-truncate mt-n1">
+                          <%= doc.description %>
+                        </div>
+                      <% end %>
+                    </div>
+                    <div class="col-auto">
+                      <% if doc.file.attached? %>
+                        <%= link_to rails_blob_path(doc.file, disposition: "attachment"), class: "btn btn-sm btn-primary" do %>
+                          Download
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="list-group-item">
+                <div class="text-secondary">No documents uploaded</div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Status Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Application Timeline</h3>
+          </div>
+          <div class="card-body">
+            <div class="list-group list-group-flush list-group-hoverable">
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto">
+                    <span class="status-dot status-dot-animated bg-green"></span>
+                  </div>
+                  <div class="col">
+                    <div class="text-truncate">Application Created</div>
+                    <div class="text-secondary text-truncate mt-n1">
+                      <%= @work_permit.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <% if @work_permit.submitted_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-blue"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Submitted for Review</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.submitted_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @work_permit.under_review_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-cyan"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Under Review</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.under_review_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @work_permit.approved_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-green"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Approved</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.approved_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @work_permit.issued_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-primary"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Permit Issued</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.issued_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @work_permit.rejected_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-red"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Rejected</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.rejected_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if @work_permit.withdrawn_at.present? %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="status-dot status-dot-animated bg-orange"></span>
+                    </div>
+                    <div class="col">
+                      <div class="text-truncate">Withdrawn</div>
+                      <div class="text-secondary text-truncate mt-n1">
+                        <%= @work_permit.withdrawn_at.strftime("%B %d, %Y at %I:%M %p") %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permit Info (if issued) -->
+        <% if @work_permit.permit_issued? %>
+          <div class="card mt-3">
+            <div class="card-header">
+              <h3 class="card-title">Permit Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="datagrid">
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Permit Number</div>
+                  <div class="datagrid-content"><strong><%= @work_permit.permit_number %></strong></div>
+                </div>
+                
+                <div class="datagrid-item">
+                  <div class="datagrid-title">Issued Date</div>
+                  <div class="datagrid-content"><%= @work_permit.issued_at.strftime("%B %d, %Y") %></div>
+                </div>
+                
+                <% if @work_permit.expires_at.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Expires</div>
+                    <div class="datagrid-content">
+                      <%= @work_permit.expires_at.strftime("%B %d, %Y") %>
+                      <%= expiry_badge(@work_permit) %>
+                    </div>
+                  </div>
+                <% end %>
+                
+                <% if @work_permit.collected_at.present? %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Collection Status</div>
+                    <div class="datagrid-content">
+                      <span class="badge bg-green">Collected</span>
+                      <div class="text-secondary mt-1">
+                        <%= @work_permit.collected_at.strftime("%B %d, %Y") %>
+                      </div>
+                    </div>
+                  </div>
+                <% else %>
+                  <div class="datagrid-item">
+                    <div class="datagrid-title">Collection Status</div>
+                    <div class="datagrid-content">
+                      <span class="badge bg-warning">Pending Collection</span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Actions Card -->
+        <% if @work_permit.can_submit? || @work_permit.can_withdraw? %>
+          <div class="card mt-3">
+            <div class="card-header">
+              <h3 class="card-title">Actions</h3>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+                <% if @work_permit.can_submit? %>
+                  <%= button_to "Submit Application", 
+                                submit_work_permit_path(@work_permit), 
+                                method: :post,
+                                class: "btn btn-primary",
+                                data: { confirm: "Are you sure you want to submit this application? You won't be able to edit it after submission." } %>
+                <% end %>
+
+                <% if @work_permit.can_withdraw? %>
+                  <%= button_to "Withdraw Application", 
+                                withdraw_work_permit_path(@work_permit), 
+                                method: :post,
+                                class: "btn btn-danger",
+                                data: { confirm: "Are you sure you want to withdraw this application?" } %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Admin Notes (if any) -->
+        <% if @work_permit.rejection_reason.present? %>
+          <div class="card mt-3">
+            <div class="card-header bg-red-lt">
+              <h3 class="card-title">Rejection Reason</h3>
+            </div>
+            <div class="card-body">
+              <%= simple_format(@work_permit.rejection_reason) %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if @work_permit.labour_admin_notes.present? %>
+          <div class="card mt-3">
+            <div class="card-header">
+              <h3 class="card-title">Admin Notes</h3>
+            </div>
+            <div class="card-body">
+              <%= simple_format(@work_permit.labour_admin_notes) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

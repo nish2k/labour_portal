@@ -1,0 +1,204 @@
+<!-- app/views/admin/admins/show.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_admins_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back to Admin Users
+        <% end %>
+        <div class="page-pretitle">Admin User</div>
+        <h2 class="page-title"><%= @admin.full_name %></h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if @admin.status_active? %>
+            <%= button_to suspend_admin_admin_path(@admin), method: :post, class: 'btn btn-warning', data: { confirm: 'Are you sure you want to suspend this admin user?' } do %>
+              <i class="ti ti-ban me-1"></i>Suspend
+            <% end %>
+          <% elsif @admin.status_suspended? %>
+            <%= button_to activate_admin_admin_path(@admin), method: :post, class: 'btn btn-success', data: { confirm: 'Are you sure you want to activate this admin user?' } do %>
+              <i class="ti ti-check me-1"></i>Activate
+            <% end %>
+          <% end %>
+          
+          <%= link_to edit_admin_admin_path(@admin), class: 'btn btn-primary' do %>
+            <i class="ti ti-pencil me-1"></i>Edit
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Admin Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Full Name:</dt>
+                  <dd class="col-7"><strong><%= @admin.full_name %></strong></dd>
+                  
+                  <dt class="col-5">Email:</dt>
+                  <dd class="col-7"><%= mail_to @admin.email %></dd>
+                  
+                  <dt class="col-5">Department:</dt>
+                  <dd class="col-7">
+                    <%= link_to @admin.department_name, admin_department_path(@admin.department) %>
+                  </dd>
+                </dl>
+              </div>
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Role:</dt>
+                  <dd class="col-7">
+                    <% if @admin.role_super_admin? %>
+                      <span class="badge bg-red">Super Admin</span>
+                    <% else %>
+                      <span class="badge bg-azure-lt"><%= @admin.role_name %></span>
+                    <% end %>
+                  </dd>
+                  
+                  <dt class="col-5">Status:</dt>
+                  <dd class="col-7">
+                    <% case @admin.status %>
+                    <% when 'active' %>
+                      <span class="badge bg-green">Active</span>
+                    <% when 'suspended' %>
+                      <span class="badge bg-orange">Suspended</span>
+                    <% when 'inactive' %>
+                      <span class="badge bg-secondary">Inactive</span>
+                    <% end %>
+                  </dd>
+                  
+                  <dt class="col-5">Sign In Count:</dt>
+                  <dd class="col-7"><%= @admin.sign_in_count %> times</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Permissions</h3>
+          </div>
+          <div class="card-body">
+            <div class="list-group list-group-flush">
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col">
+                    <strong>Approve Employers</strong>
+                    <div class="text-secondary small">Can approve or reject employer registrations</div>
+                  </div>
+                  <div class="col-auto">
+                    <% if @admin.can_approve_employers? %>
+                      <span class="badge bg-green">Yes</span>
+                    <% else %>
+                      <span class="badge bg-secondary">No</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col">
+                    <strong>Approve Self-Employed</strong>
+                    <div class="text-secondary small">Can approve or reject self-employed registrations</div>
+                  </div>
+                  <div class="col-auto">
+                    <% if @admin.can_approve_self_employed? %>
+                      <span class="badge bg-green">Yes</span>
+                    <% else %>
+                      <span class="badge bg-secondary">No</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col">
+                    <strong>Disable Accounts</strong>
+                    <div class="text-secondary small">Can suspend or deactivate user accounts</div>
+                  </div>
+                  <div class="col-auto">
+                    <% if @admin.can_disable_accounts? %>
+                      <span class="badge bg-green">Yes</span>
+                    <% else %>
+                      <span class="badge bg-secondary">No</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col">
+                    <strong>Edit Applications</strong>
+                    <div class="text-secondary small">Can edit and process work permit applications</div>
+                  </div>
+                  <div class="col-auto">
+                    <% if @admin.can_edit_applications? %>
+                      <span class="badge bg-green">Yes</span>
+                    <% else %>
+                      <span class="badge bg-secondary">No</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Activity</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Member Since</label>
+              <div><%= @admin.created_at.strftime('%B %d, %Y') %></div>
+            </div>
+
+            <% if @admin.last_sign_in_at.present? %>
+              <div class="mb-3">
+                <label class="form-label">Last Sign In</label>
+                <div><%= time_ago_in_words(@admin.last_sign_in_at) %> ago</div>
+                <div class="small text-secondary"><%= @admin.last_sign_in_ip %></div>
+              </div>
+            <% end %>
+
+            <div class="mb-3">
+              <label class="form-label">Total Sign Ins</label>
+              <div><%= @admin.sign_in_count %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Quick Stats</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <div class="text-secondary mb-1">Employers Approved</div>
+              <div class="h3 mb-0"><%= @admin.approved_employers.count %></div>
+            </div>
+            <hr>
+            <div>
+              <div class="text-secondary mb-1">Self-Employed Approved</div>
+              <div class="h3 mb-0"><%= @admin.approved_self_employeds.count %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

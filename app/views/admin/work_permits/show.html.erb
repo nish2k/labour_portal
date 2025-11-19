@@ -1,0 +1,673 @@
+<!-- app/views/admin/work_permits/show.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_work_permits_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back to Applications
+        <% end %>
+        <div class="page-pretitle">Work Permit Application</div>
+        <h2 class="page-title"><%= @work_permit.reference_number %></h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if current_user.can_review_work_permits? && @work_permit.status_submitted? %>
+            <%= button_to move_to_review_admin_work_permit_path(@work_permit), 
+                          method: :post, 
+                          class: 'btn btn-cyan',
+                          data: { confirm: 'Move this application to under review?' } do %>
+              <i class="ti ti-eye me-1"></i>Move to Review
+            <% end %>
+          <% end %>
+          
+          <% if current_user.can_send_to_departments? && @work_permit.status_under_review? %>
+            <%= button_to send_to_departments_admin_work_permit_path(@work_permit), 
+                          method: :post, 
+                          class: 'btn btn-yellow',
+                          data: { confirm: 'Send this application to departments for approval?' } do %>
+              <i class="ti ti-share me-1"></i>Send to Departments
+            <% end %>
+          <% end %>
+          
+          <% if current_user.can_final_approve_work_permit? && @work_permit.status_all_departments_approved? %>
+            <%= button_to give_final_approval_admin_work_permit_path(@work_permit), 
+                          method: :post, 
+                          class: 'btn btn-success',
+                          data: { confirm: 'Give final approval to this work permit application? This will issue the permit.' } do %>
+              <i class="ti ti-check me-1"></i>Give Final Approval
+            <% end %>
+          <% end %>
+          
+          <% if current_user.can_reject_work_permits? && !@work_permit.status_approved? && !@work_permit.status_rejected? %>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+              <i class="ti ti-x me-1"></i>Reject Application
+            </button>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <!-- Status Alert -->
+        <% if @work_permit.status_submitted? %>
+          <div class="alert alert-info mb-3">
+            <h4 class="alert-title">New Application Submitted</h4>
+            <div class="text-secondary">
+              This application is awaiting review by the Labour Department.
+            </div>
+          </div>
+        <% elsif @work_permit.status_under_review? %>
+          <div class="alert alert-cyan mb-3">
+            <h4 class="alert-title">Under Review</h4>
+            <div class="text-secondary">
+              Being reviewed by <%= @work_permit.reviewed_by&.full_name || 'Labour Department' %>.
+            </div>
+          </div>
+        <% elsif @work_permit.status_pending_department_approvals? %>
+          <div class="alert alert-yellow mb-3">
+            <h4 class="alert-title">Pending Department Approvals</h4>
+            <div class="text-secondary">
+              Sent to departments on <%= @work_permit.sent_to_departments_at.strftime('%B %d, %Y') %>.
+              Awaiting approvals from all departments.
+            </div>
+          </div>
+        <% elsif @work_permit.status_all_departments_approved? %>
+          <div class="alert alert-lime mb-3">
+            <h4 class="alert-title">All Departments Approved</h4>
+            <div class="text-secondary">
+              All departments have approved. Ready for final approval from Labour Department.
+            </div>
+          </div>
+        <% elsif @work_permit.status_approved? %>
+          <div class="alert alert-success mb-3">
+            <h4 class="alert-title">Application Approved</h4>
+            <div class="text-secondary">
+              Approved by <%= @work_permit.approved_by&.full_name %> on <%= @work_permit.approved_at.strftime('%B %d, %Y') %>.
+            </div>
+          </div>
+        <% elsif @work_permit.status_rejected? %>
+          <div class="alert alert-danger mb-3">
+            <h4 class="alert-title">Application Rejected</h4>
+            <div class="text-secondary">
+              <strong>Rejected by:</strong> <%= @work_permit.rejected_by&.full_name %><br>
+              <strong>Reason:</strong> <%= @work_permit.rejection_reason %>
+            </div>
+          </div>
+        <% elsif @work_permit.status_withdrawn? %>
+          <div class="alert alert-orange mb-3">
+            <h4 class="alert-title">Application Withdrawn</h4>
+            <div class="text-secondary">
+              Withdrawn on <%= @work_permit.withdrawn_at.strftime('%B %d, %Y') %>.
+            </div>
+          </div>
+        <% end %>
+
+        <!-- PERMIT CARD SECTION - ADD THIS -->
+        <% if @work_permit.permit_issued? %>
+          <div class="card border-success mb-3">
+            <div class="card-status-top bg-success"></div>
+            <div class="card-header bg-success-lt">
+              <h3 class="card-title">
+                <i class="ti ti-id-badge me-2"></i>
+                Work Permit Issued
+              </h3>
+              <div class="card-actions">
+                <% if @work_permit.collected? %>
+                  <span class="badge bg-teal-lt">Collected</span>
+                <% else %>
+                  <span class="badge bg-warning-lt">Pending Collection</span>
+                <% end %>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row mb-3">
+                <div class="col-md-3">
+                  <strong class="d-block text-secondary small mb-1">Permit Number</strong>
+                  <code class="fs-4"><%= @work_permit.permit_number %></code>
+                </div>
+                <div class="col-md-3">
+                  <strong class="d-block text-secondary small mb-1">Permit Holder</strong>
+                  <div><%= @work_permit.worker_full_name %></div>
+                </div>
+                <div class="col-md-3">
+                  <strong class="d-block text-secondary small mb-1">Issued</strong>
+                  <div><%= @work_permit.issued_at.strftime('%B %d, %Y') %></div>
+                </div>
+                <div class="col-md-3">
+                  <strong class="d-block text-secondary small mb-1">Expires</strong>
+                  <div><%= @work_permit.expires_at.strftime('%B %d, %Y') %></div>
+                </div>
+              </div>
+              
+              <% if @work_permit.collected? %>
+                <!-- Already Collected -->
+                <div class="alert alert-success mb-3" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-circle-check me-2"></i>
+                    </div>
+                    <div class="flex-fill">
+                      <h4 class="alert-title">Permit Collected</h4>
+                      <div class="text-secondary">
+                        <strong>Collected by:</strong> <%= @work_permit.collected_by_name %><br>
+                        <strong>ID Type:</strong> <%= @work_permit.collected_by_id_type %><br>
+                        <strong>ID Number:</strong> <%= @work_permit.collected_by_id_number %><br>
+                        <strong>Collection Date:</strong> <%= @work_permit.collected_at.strftime('%B %d, %Y at %I:%M %p') %><br>
+                        <strong>Recorded by:</strong> <%= @work_permit.recorded_by&.full_name || 'Unknown' %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% else %>
+                <!-- Pending Collection -->
+                <div class="alert alert-warning mb-3" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <i class="ti ti-clock me-2"></i>
+                    </div>
+                    <div>
+                      <h4 class="alert-title">Pending Collection</h4>
+                      <div class="text-secondary">
+                        The permit holder or authorized representative must collect the physical work permit card 
+                        from the Labour Department with valid identification.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <%= link_to card_admin_work_permit_path(@work_permit), class: 'btn btn-success w-100 btn-lg', target: '_blank' do %>
+                    <i class="ti ti-printer me-2"></i>
+                    Print Work Permit Card
+                  <% end %>
+                  <small class="text-secondary d-block mt-2 text-center">
+                    Driver's license size (3.375" × 2.125")
+                  </small>
+                </div>
+                
+                <div class="col-md-6">
+                  <%= link_to verify_work_permits_path(permit_number: @work_permit.permit_number), class: 'btn btn-outline-primary w-100 btn-lg', target: '_blank' do %>
+  <i class="ti ti-qrcode me-2"></i>
+  View Verification Page
+<% end %>
+                  <small class="text-secondary d-block mt-2 text-center">
+                    Public verification via QR code
+                  </small>
+                </div>
+              </div>
+              
+              <% unless @work_permit.collected? %>
+                <!-- Collection Form -->
+                <hr class="my-4">
+                <h4 class="mb-3">Mark as Collected</h4>
+                <%= form_with url: mark_collected_admin_work_permit_path(@work_permit), method: :post do |f| %>
+                  <div class="row">
+                    <div class="col-md-4 mb-3">
+                      <%= f.label :collected_by_name, "Collected By (Full Name)", class: 'form-label required' %>
+                      <%= f.text_field :collected_by_name, class: 'form-control', required: true, placeholder: 'John Doe' %>
+                      <small class="form-hint">Person who collected the permit</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <%= f.label :id_type, "ID Type", class: 'form-label required' %>
+                      <%= f.select :id_type, 
+                          ['Passport', 'National ID', 'Driver\'s License', 'Other Government ID'], 
+                          {}, 
+                          { class: 'form-select', required: true } %>
+                      <small class="form-hint">Type of identification provided</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <%= f.label :id_number, "ID Number", class: 'form-label required' %>
+                      <%= f.text_field :id_number, class: 'form-control', required: true, placeholder: 'ID-123456' %>
+                      <small class="form-hint">Identification number</small>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <%= f.submit "Mark as Collected", class: 'btn btn-primary btn-lg', data: { confirm: 'Are you sure this permit has been collected? This action cannot be undone.' } %>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <!-- END PERMIT CARD SECTION -->
+
+        <!-- Department Reviews Section -->
+        <% reviewed_approvals = @work_permit.work_permit_approvals.where.not(approved_at: nil).or(@work_permit.work_permit_approvals.where.not(rejected_at: nil)).order(:approval_order) %>
+        <% if reviewed_approvals.any? %>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title">Department Reviews</h3>
+            </div>
+            <div class="card-body">
+              <% reviewed_approvals.each do |approval| %>
+                <div class="mb-4 pb-3 <%= 'border-bottom' unless approval == reviewed_approvals.last %>">
+                  <div class="row align-items-start">
+                    <div class="col-auto">
+                      <% if approval.status_approved? %>
+                        <span class="avatar bg-green text-white">
+                          <i class="ti ti-check"></i>
+                        </span>
+                      <% else %>
+                        <span class="avatar bg-red text-white">
+                          <i class="ti ti-x"></i>
+                        </span>
+                      <% end %>
+                    </div>
+                    <div class="col">
+                      <div class="mb-2">
+                        <strong><%= approval.department.name %></strong>
+                        <span class="badge bg-<%= approval.status_approved? ? 'green-lt' : 'red-lt' %> ms-2">
+                          <%= approval.status.humanize %>
+                        </span>
+                      </div>
+                      
+                      <div class="text-secondary small mb-2">
+                        <% if approval.status_approved? %>
+                          Approved by <strong><%= approval.approved_by&.full_name %></strong>
+                          on <%= approval.approved_at.strftime('%B %d, %Y at %I:%M %p') %>
+                        <% elsif approval.status_rejected? %>
+                          Rejected by <strong><%= approval.rejected_by&.full_name %></strong>
+                          on <%= approval.rejected_at.strftime('%B %d, %Y at %I:%M %p') %>
+                        <% end %>
+                      </div>
+                      
+                      <% if approval.notes.present? %>
+                        <div class="card card-sm bg-light">
+                          <div class="card-body">
+                            <strong class="text-muted small">Notes:</strong>
+                            <div class="mt-1"><%= simple_format(approval.notes) %></div>
+                          </div>
+                        </div>
+                      <% end %>
+                      
+                      <% if approval.rejection_reason.present? %>
+                        <div class="card card-sm bg-red-lt">
+                          <div class="card-body">
+                            <strong class="text-red small">Rejection Reason:</strong>
+                            <div class="mt-1 text-red"><%= simple_format(approval.rejection_reason) %></div>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Applicant Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Applicant Information</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-3">Applicant Type:</dt>
+              <dd class="col-9">
+                <strong><%= @work_permit.applicant_is_employer? ? 'Employer' : 'Self-Employed' %></strong>
+              </dd>
+              
+              <dt class="col-3">Name:</dt>
+              <dd class="col-9"><%= @work_permit.applicant_name %></dd>
+              
+              <% if @work_permit.applicant_is_employer? %>
+                <dt class="col-3">Registration Number:</dt>
+                <dd class="col-9"><%= @work_permit.applicant.registration_number %></dd>
+                
+                <dt class="col-3">Industry:</dt>
+                <dd class="col-9"><%= @work_permit.applicant.industry %></dd>
+                
+                <dt class="col-3">Contact:</dt>
+                <dd class="col-9">
+                  <%= @work_permit.applicant.email %><br>
+                  <%= @work_permit.applicant.phone %>
+                </dd>
+              <% else %>
+                <dt class="col-3">Business Type:</dt>
+                <dd class="col-9"><%= @work_permit.applicant.business_type %></dd>
+                
+                <dt class="col-3">Contact:</dt>
+                <dd class="col-9">
+                  <%= @work_permit.applicant.email %><br>
+                  <%= @work_permit.applicant.phone %>
+                </dd>
+              <% end %>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Worker Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Worker Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Full Name:</dt>
+                  <dd class="col-7"><strong><%= @work_permit.worker_full_name %></strong></dd>
+                  
+                  <dt class="col-5">Nationality:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_nationality %></dd>
+                  
+                  <dt class="col-5">Passport:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_passport_number %></dd>
+                  
+                  <dt class="col-5">Date of Birth:</dt>
+                  <dd class="col-7">
+                    <%= @work_permit.worker_date_of_birth.strftime('%B %d, %Y') %>
+                    (<%= @work_permit.worker_age %> years)
+                  </dd>
+                </dl>
+              </div>
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Email:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_email || 'N/A' %></dd>
+                  
+                  <dt class="col-5">Phone:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_phone || 'N/A' %></dd>
+                  
+                  <dt class="col-5">Gender:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_gender&.humanize || 'N/A' %></dd>
+                  
+                  <dt class="col-5">Address:</dt>
+                  <dd class="col-7"><%= @work_permit.worker_current_address || 'N/A' %></dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Information -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Job Information</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-3">Job Title:</dt>
+              <dd class="col-9"><strong><%= @work_permit.job_title %></strong></dd>
+              
+              <dt class="col-3">Description:</dt>
+              <dd class="col-9"><%= simple_format(@work_permit.job_description) %></dd>
+              
+              <dt class="col-3">Salary:</dt>
+              <dd class="col-9">
+                <%= number_to_currency(@work_permit.proposed_salary, unit: "#{@work_permit.salary_currency} $") %>
+                per <%= @work_permit.salary_period %>
+              </dd>
+              
+              <dt class="col-3">Start Date:</dt>
+              <dd class="col-9"><%= @work_permit.employment_start_date.strftime('%B %d, %Y') %></dd>
+              
+              <dt class="col-3">Duration:</dt>
+              <dd class="col-9"><%= @work_permit.employment_duration %> <%= @work_permit.duration_unit %></dd>
+              
+              <dt class="col-3">Location:</dt>
+              <dd class="col-9"><%= simple_format(@work_permit.workplace_address) %></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Application Details -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Application Details</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-3">Reason for Hire:</dt>
+              <dd class="col-9"><%= simple_format(@work_permit.reason_for_hire) %></dd>
+              
+              <% if @work_permit.applicant_is_employer? %>
+                <dt class="col-3">Local Recruitment:</dt>
+                <dd class="col-9"><%= simple_format(@work_permit.local_recruitment_efforts) %></dd>
+              <% end %>
+              
+              <% if @work_permit.special_skills_required.present? %>
+                <dt class="col-3">Special Skills:</dt>
+                <dd class="col-9"><%= simple_format(@work_permit.special_skills_required) %></dd>
+              <% end %>
+              
+              <% if @work_permit.applicant_is_self_employed? %>
+                <% if @work_permit.business_plan.present? %>
+                  <dt class="col-3">Business Plan:</dt>
+                  <dd class="col-9"><%= simple_format(@work_permit.business_plan) %></dd>
+                <% end %>
+                
+                <% if @work_permit.projected_income.present? %>
+                  <dt class="col-3">Projected Income:</dt>
+                  <dd class="col-9"><%= simple_format(@work_permit.projected_income) %></dd>
+                <% end %>
+              <% end %>
+              
+              <dt class="col-3">Is Renewal:</dt>
+              <dd class="col-9">
+                <%= @work_permit.is_renewal? ? 'Yes' : 'No' %>
+                <% if @work_permit.is_renewal? && @work_permit.previous_permit_number.present? %>
+                  (Previous: <%= @work_permit.previous_permit_number %>)
+                <% end %>
+              </dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Documents</h3>
+          </div>
+          <div class="card-body">
+            <% if @work_permit.work_permit_documents.any? %>
+              <div class="list-group list-group-flush">
+                <% @work_permit.work_permit_documents.each do |document| %>
+                  <div class="list-group-item">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar bg-blue-lt">
+                          <i class="ti ti-file"></i>
+                        </span>
+                      </div>
+                      <div class="col">
+                        <div><strong><%= document.document_type.humanize.titleize %></strong></div>
+                        <div class="text-secondary small">
+                          <% if document.file.attached? %>
+                            <%= document.file.filename %> 
+                            (<%= number_to_human_size(document.file.byte_size) %>)
+                          <% end %>
+                        </div>
+                        <% if document.description.present? %>
+                          <div class="text-secondary small"><%= document.description %></div>
+                        <% end %>
+                      </div>
+                      <div class="col-auto">
+                        <% if document.file.attached? %>
+                          <%= link_to rails_blob_path(document.file, disposition: "attachment"), 
+                                      class: 'btn btn-sm btn-primary',
+                                      target: '_blank' do %>
+                            <i class="ti ti-download"></i> Download
+                          <% end %>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="empty">
+                <p class="empty-title">No documents uploaded</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Status Card -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Current Status</label>
+              <div>
+                <span class="badge <%= @work_permit.status_badge_class %>-lt badge-lg">
+                  <%= @work_permit.status_display_name %>
+                </span>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Reference Number</label>
+              <div><code><%= @work_permit.reference_number %></code></div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Submitted</label>
+              <div>
+                <% if @work_permit.submitted_at %>
+                  <%= @work_permit.submitted_at.strftime('%B %d, %Y') %>
+                <% else %>
+                  Not yet submitted
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Approvals -->
+        <% if @work_permit.status_pending_department_approvals? || 
+              @work_permit.status_all_departments_approved? || 
+              @work_permit.status_approved? %>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title">Department Approvals</h3>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <div class="progress progress-sm mb-2">
+                  <div class="progress-bar bg-primary" 
+                       style="width: <%= @work_permit.approval_progress_percentage %>%" 
+                       role="progressbar">
+                  </div>
+                </div>
+                <div class="text-secondary small">
+                  <%= @work_permit.approval_progress_percentage %>% Complete
+                </div>
+              </div>
+              
+              <div class="list-group list-group-flush">
+                <% @work_permit.work_permit_approvals.order(:approval_order).each do |approval| %>
+                  <div class="list-group-item">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <% if approval.status_approved? %>
+                          <span class="badge bg-green-lt">✓</span>
+                        <% elsif approval.status_rejected? %>
+                          <span class="badge bg-red-lt">✗</span>
+                        <% else %>
+                          <span class="badge bg-yellow-lt">⋯</span>
+                        <% end %>
+                      </div>
+                      <div class="col">
+                        <div><strong><%= approval.department.name %></strong></div>
+                        <div class="text-secondary small">
+                          <% if approval.status_approved? %>
+                            Approved <%= time_ago_in_words(approval.approved_at) %> ago
+                            <% if approval.approved_by %>
+                              <br>by <%= approval.approved_by.full_name %>
+                            <% end %>
+                          <% elsif approval.status_rejected? %>
+                            Rejected <%= time_ago_in_words(approval.rejected_at) %> ago
+                            <% if approval.rejected_by %>
+                              <br>by <%= approval.rejected_by.full_name %>
+                            <% end %>
+                          <% else %>
+                            Pending review
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Timeline</h3>
+          </div>
+          <div class="card-body">
+            <ul class="list list-timeline">
+              <% @timeline_events.each do |event| %>
+                <li>
+                  <div class="list-timeline-icon bg-<%= event[:color] %>-lt">
+                    <i class="ti ti-<%= event[:icon] %>"></i>
+                  </div>
+                  <div class="list-timeline-content">
+                    <div class="list-timeline-time">
+                      <%= event[:time].strftime('%b %d, %Y %I:%M %p') %>
+                    </div>
+                    <p class="list-timeline-title"><%= event[:title] %></p>
+                    <% if event[:description] %>
+                      <p class="text-secondary small"><%= event[:description] %></p>
+                    <% end %>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal modal-blur fade" id="rejectModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <%= form_with url: reject_admin_work_permit_path(@work_permit), method: :post do |f| %>
+        <div class="modal-header">
+          <h5 class="modal-title">Reject Work Permit Application</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label required">Rejection Reason</label>
+            <%= f.text_area :rejection_reason, 
+                           class: 'form-control', 
+                           rows: 5, 
+                           required: true,
+                           placeholder: 'Please provide a detailed reason for rejection...' %>
+            <small class="form-hint">
+              This reason will be sent to the applicant. Please be clear and professional.
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit 'Reject Application', 
+                      class: 'btn btn-danger',
+                      data: { confirm: 'Are you sure you want to reject this application? This action cannot be undone.' } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

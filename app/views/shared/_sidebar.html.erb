@@ -1,0 +1,220 @@
+<!-- app/views/shared/_sidebar.html.erb -->
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <h1 class="navbar-brand navbar-brand-autodark">
+      <% if current_user.is_a?(Admin) %>
+        <%= link_to admin_dashboard_path do %>
+          <span class="avatar bg-primary text-white me-2">LD</span>
+          Labour Dept
+        <% end %>
+      <% elsif current_user.is_a?(Employer) || current_user.is_a?(SelfEmployed) %>
+        <%= link_to applicant_dashboard_path do %>
+          <span class="avatar bg-primary text-white me-2">LD</span>
+          Labour Dept
+        <% end %>
+      <% else %>
+        <a href="/">
+          <span class="avatar bg-primary text-white me-2">LD</span>
+          Labour Dept
+        </a>
+      <% end %>
+    </h1>
+
+    <div class="navbar-nav flex-row d-lg-none">
+      <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+          <span class="avatar avatar-sm bg-primary text-white">
+            <%= current_user.display_name[0].upcase %>
+          </span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+          <%= link_to edit_user_registration_path, class: 'dropdown-item' do %>
+            <i class="ti ti-settings me-2"></i>Settings
+          <% end %>
+          <%= button_to destroy_user_session_path, method: :delete, class: 'dropdown-item', data: { turbo: false } do %>
+            <i class="ti ti-logout me-2"></i>Logout
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapse navbar-collapse" id="sidebar-menu">
+      <ul class="navbar-nav pt-lg-3">
+        
+        <% if current_user.is_a?(Admin) %>
+          <!-- Admin Navigation -->
+          <li class="nav-item <%= 'active' if current_page?(admin_dashboard_path) %>">
+            <%= link_to admin_dashboard_path, class: 'nav-link' do %>
+              <span class="nav-link-icon d-md-none d-lg-inline-block">
+                <i class="ti ti-dashboard"></i>
+              </span>
+              <span class="nav-link-title">Dashboard</span>
+            <% end %>
+          </li>
+
+          <% if current_user.is_labour_staff? || current_user.role_super_admin? %>
+            <!-- Labour Department & Super Admin Full Access -->
+            <li class="nav-item dropdown <%= 'active' if controller_name == 'employers' %>">
+              <a class="nav-link dropdown-toggle" href="#navbar-employer" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <i class="ti ti-building"></i>
+                </span>
+                <span class="nav-link-title">Employers</span>
+              </a>
+              <div class="dropdown-menu">
+                <%= link_to admin_employers_path, class: 'dropdown-item' do %>
+                  All Employers
+                  <% if Employer.pending.count > 0 %>
+                    <span class="badge bg-yellow-lt ms-auto"><%= Employer.pending.count %></span>
+                  <% end %>
+                <% end %>
+                <%= link_to admin_employers_path(status: 'pending'), class: 'dropdown-item' do %>
+                  Pending Approval
+                  <% if Employer.pending.count > 0 %>
+                    <span class="badge bg-yellow-lt ms-auto"><%= Employer.pending.count %></span>
+                  <% end %>
+                <% end %>
+                <%= link_to admin_employers_path(status: 'approved'), class: 'dropdown-item' do %>
+                  Approved
+                <% end %>
+              </div>
+            </li>
+
+            <li class="nav-item dropdown <%= 'active' if controller_name == 'self_employeds' %>">
+              <a class="nav-link dropdown-toggle" href="#navbar-self-employed" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <i class="ti ti-user"></i>
+                </span>
+                <span class="nav-link-title">Self-Employed</span>
+              </a>
+              <div class="dropdown-menu">
+                <%= link_to admin_self_employeds_path, class: 'dropdown-item' do %>
+                  All Self-Employed
+                  <% if SelfEmployed.pending.count > 0 %>
+                    <span class="badge bg-yellow-lt ms-auto"><%= SelfEmployed.pending.count %></span>
+                  <% end %>
+                <% end %>
+                <%= link_to admin_self_employeds_path(status: 'pending'), class: 'dropdown-item' do %>
+                  Pending Approval
+                  <% if SelfEmployed.pending.count > 0 %>
+                    <span class="badge bg-yellow-lt ms-auto"><%= SelfEmployed.pending.count %></span>
+                  <% end %>
+                <% end %>
+                <%= link_to admin_self_employeds_path(status: 'approved'), class: 'dropdown-item' do %>
+                  Approved
+                <% end %>
+              </div>
+            </li>
+
+            <% if current_user.role_super_admin? || current_user.role_labour_admin? %>
+              <li class="nav-item <%= 'active' if controller_name == 'admins' %>">
+                <%= link_to admin_admins_path, class: 'nav-link' do %>
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <i class="ti ti-users"></i>
+                  </span>
+                  <span class="nav-link-title">Admin Users</span>
+                <% end %>
+              </li>
+            <% end %>
+
+            <li class="nav-item <%= 'active' if controller_name == 'departments' %>">
+              <%= link_to admin_departments_path, class: 'nav-link' do %>
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <i class="ti ti-folders"></i>
+                </span>
+                <span class="nav-link-title">Departments</span>
+              <% end %>
+            </li>
+
+            <li class="nav-item <%= 'active' if controller_path == 'admin/work_permits' %>">
+              <%= link_to admin_work_permits_path, class: 'nav-link' do %>
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <i class="ti ti-file-certificate"></i>
+                </span>
+                <span class="nav-link-title">Work Permits</span>
+              <% end %>
+            </li>
+
+          <% else %>
+            <!-- Department Admins (Immigration, Inland Revenue, Social Security) -->
+            <!-- Only show Work Permit Approvals -->
+            <li class="nav-item <%= 'active' if controller_path == 'admin/department/work_permit_approvals' %>">
+              <%= link_to admin_department_work_permit_approvals_path, class: 'nav-link' do %>
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <i class="ti ti-file-certificate"></i>
+                </span>
+                <span class="nav-link-title">Work Permit Approvals</span>
+                <% pending_count = WorkPermitApproval.where(department: current_user.department, status: :pending).count %>
+                <% if pending_count > 0 %>
+                  <span class="badge bg-yellow-lt ms-auto"><%= pending_count %></span>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+
+        <% elsif current_user.is_a?(Employer) || current_user.is_a?(SelfEmployed) %>
+          <!-- Unified Employer/Self-Employed Navigation -->
+          <li class="nav-item <%= 'active' if current_page?(applicant_dashboard_path) %>">
+            <%= link_to applicant_dashboard_path, class: 'nav-link' do %>
+              <span class="nav-link-icon d-md-none d-lg-inline-block">
+                <i class="ti ti-dashboard"></i>
+              </span>
+              <span class="nav-link-title">Dashboard</span>
+            <% end %>
+          </li>
+
+          <% if current_user.approval_approved? %>
+            <li class="nav-item <%= 'active' if controller_name == 'work_permits' && action_name != 'select_type' && action_name != 'select_permit_for_renewal' && action_name != 'new' && action_name != 'verify' %>">
+              <%= link_to work_permits_path, class: 'nav-link' do %>
+                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                  <% if current_user.is_a?(Employer) %>
+                    <i class="ti ti-file-text"></i>
+                  <% else %>
+                    <i class="ti ti-briefcase"></i>
+                  <% end %>
+                </span>
+                <span class="nav-link-title">
+                  <% if current_user.is_a?(Employer) %>
+                    Work Permits
+                  <% else %>
+                    My Work Permit
+                  <% end %>
+                </span>
+              <% end %>
+            </li>
+
+            <% if current_user.can_create_new_work_permit? %>
+              <li class="nav-item <%= 'active' if (controller_name == 'work_permits' && (action_name == 'select_type' || action_name == 'select_permit_for_renewal' || action_name == 'new')) %>">
+                <%= link_to select_type_work_permits_path, class: 'nav-link' do %>
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <i class="ti ti-plus"></i>
+                  </span>
+                  <span class="nav-link-title">New Application</span>
+                <% end %>
+              </li>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <!-- Common Navigation Items -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+            <span class="nav-link-icon d-md-none d-lg-inline-block">
+              <i class="ti ti-help"></i>
+            </span>
+            <span class="nav-link-title">Help & Support</span>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#" class="dropdown-item">Documentation</a>
+            <a href="#" class="dropdown-item">FAQs</a>
+            <a href="#" class="dropdown-item">Contact Support</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</aside>

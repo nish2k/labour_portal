@@ -1,0 +1,39 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  applicant: one
+  applicant_type: Applicant
+  worker_first_name: MyString
+  worker_last_name: MyString
+  worker_nationality: MyString
+  worker_passport_number: MyString
+  worker_date_of_birth: 2025-10-27
+  job_title: MyString
+  job_description: MyText
+  proposed_salary: 9.99
+  employment_start_date: 2025-10-27
+  employment_duration: 1
+  duration_unit: MyString
+  workplace_address: MyText
+  reason_for_hire: MyText
+  status: 1
+  submitted_at: 2025-10-27 05:04:53
+
+two:
+  applicant: two
+  applicant_type: Applicant
+  worker_first_name: MyString
+  worker_last_name: MyString
+  worker_nationality: MyString
+  worker_passport_number: MyString
+  worker_date_of_birth: 2025-10-27
+  job_title: MyString
+  job_description: MyText
+  proposed_salary: 9.99
+  employment_start_date: 2025-10-27
+  employment_duration: 1
+  duration_unit: MyString
+  workplace_address: MyText
+  reason_for_hire: MyText
+  status: 1
+  submitted_at: 2025-10-27 05:04:53

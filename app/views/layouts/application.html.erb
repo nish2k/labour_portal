@@ -1,0 +1,51 @@
+<!-- app/views/layouts/application.html.erb -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Labour Department</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body>
+  <% if user_signed_in? %>
+    <div class="page">
+      <%= render 'shared/sidebar' %>
+      
+      <div class="page-wrapper">
+        <%= render 'shared/header' %>
+        
+        <div class="page-body">
+          <div class="container-xl">
+            <!-- Flash Messages -->
+            <% if notice %>
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= notice %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            <% end %>
+            
+            <% if alert %>
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= alert %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            <% end %>
+            
+            <%= yield %>
+          </div>
+        </div>
+        
+        <%= render 'shared/footer' %>
+      </div>
+    </div>
+  <% else %>
+    <!-- Login/Signup pages (no sidebar) -->
+    <%= yield %>
+  <% end %>
+</body>
+</html>

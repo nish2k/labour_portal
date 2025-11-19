@@ -1,0 +1,233 @@
+<!-- app/views/admin/dashboard/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Overview</div>
+        <h2 class="page-title">Admin Dashboard</h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if current_user.can_approve_employers? %>
+            <%= link_to admin_employers_path(status: 'pending'), class: 'btn btn-primary d-none d-sm-inline-block' do %>
+              <i class="ti ti-building me-1"></i>
+              Review Employers
+              <% if @stats[:pending_employers] > 0 %>
+                <span class="badge bg-red ms-2"><%= @stats[:pending_employers] %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Statistics Cards -->
+    <div class="row row-deck row-cards">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Total Employers</div>
+            </div>
+            <div class="h1 mb-3"><%= @stats[:total_employers] %></div>
+            <div class="d-flex mb-2">
+              <div>Pending: <%= @stats[:pending_employers] %></div>
+              <div class="ms-auto">
+                <span class="text-green d-inline-flex align-items-center lh-1">
+                  <%= @stats[:approved_employers] %> approved
+                </span>
+              </div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-primary" style="width: <%= @stats[:total_employers] > 0 ? (@stats[:approved_employers].to_f / @stats[:total_employers] * 100).round : 0 %>%" role="progressbar" aria-valuenow="<%= @stats[:approved_employers] %>" aria-valuemin="0" aria-valuemax="<%= @stats[:total_employers] %>">
+                <span class="visually-hidden"><%= @stats[:approved_employers] %> of <%= @stats[:total_employers] %> approved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Self-Employed</div>
+            </div>
+            <div class="h1 mb-3"><%= @stats[:total_self_employed] %></div>
+            <div class="d-flex mb-2">
+              <div>Pending: <%= @stats[:pending_self_employed] %></div>
+              <div class="ms-auto">
+                <span class="text-green d-inline-flex align-items-center lh-1">
+                  <%= @stats[:approved_self_employed] %> approved
+                </span>
+              </div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-cyan" style="width: <%= @stats[:total_self_employed] > 0 ? (@stats[:approved_self_employed].to_f / @stats[:total_self_employed] * 100).round : 0 %>%" role="progressbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Admin Users</div>
+            </div>
+            <div class="h1 mb-3"><%= @stats[:total_admins] %></div>
+            <div class="d-flex mb-2">
+              <div>Active: <%= @stats[:active_admins] %></div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-green" style="width: <%= @stats[:total_admins] > 0 ? (@stats[:active_admins].to_f / @stats[:total_admins] * 100).round : 0 %>%" role="progressbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Pending Approvals</div>
+            </div>
+            <div class="h1 mb-3">
+              <%= @stats[:pending_employers] + @stats[:pending_self_employed] %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>Requires Review</div>
+            </div>
+            <% if (@stats[:pending_employers] + @stats[:pending_self_employed]) > 0 %>
+              <div class="progress progress-sm">
+                <div class="progress-bar bg-yellow" style="width: 100%" role="progressbar"></div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals Section -->
+    <div class="row row-cards mt-3">
+      <% if current_user.can_approve_employers? && @pending_employers.any? %>
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Pending Employer Approvals</h3>
+            </div>
+            <div class="list-group list-group-flush list-group-hoverable">
+              <% @pending_employers.each do |employer| %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="avatar bg-primary text-white">
+                        <%= employer.company_name[0].upcase %>
+                      </span>
+                    </div>
+                    <div class="col text-truncate">
+                      <strong><%= employer.company_name %></strong>
+                      <div class="text-secondary"><%= employer.email %></div>
+                      <div class="text-secondary small">
+                        <%= employer.industry %> • Registered <%= time_ago_in_words(employer.created_at) %> ago
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <%= link_to 'Review', admin_employer_path(employer), class: 'btn btn-primary btn-sm' %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <div class="card-footer">
+              <%= link_to 'View All Pending Employers →', admin_employers_path(status: 'pending') %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <% if current_user.can_approve_self_employed? && @pending_self_employed.any? %>
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Pending Self-Employed Approvals</h3>
+            </div>
+            <div class="list-group list-group-flush list-group-hoverable">
+              <% @pending_self_employed.each do |self_employed| %>
+                <div class="list-group-item">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="avatar bg-cyan text-white">
+                        <%= self_employed.full_name[0].upcase %>
+                      </span>
+                    </div>
+                    <div class="col text-truncate">
+                      <strong><%= self_employed.full_name %></strong>
+                      <div class="text-secondary"><%= self_employed.email %></div>
+                      <div class="text-secondary small">
+                        <%= self_employed.business_type %> • Registered <%= time_ago_in_words(self_employed.created_at) %> ago
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <%= link_to 'Review', admin_self_employed_path(self_employed), class: 'btn btn-primary btn-sm' %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <div class="card-footer">
+              <%= link_to 'View All Pending Self-Employed →', admin_self_employeds_path(status: 'pending') %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Recent Approvals -->
+    <% if @recent_approvals.any? %>
+      <div class="row row-cards mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Approvals</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Approved By</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @recent_approvals.each do |user| %>
+                    <tr>
+                      <td><%= user.display_name %></td>
+                      <td>
+                        <% if user.is_a?(Employer) %>
+                          <span class="badge bg-blue">Employer</span>
+                        <% elsif user.is_a?(SelfEmployed) %>
+                          <span class="badge bg-cyan">Self-Employed</span>
+                        <% end %>
+                      </td>
+                      <td><%= user.approved_by&.full_name || 'N/A' %></td>
+                      <td class="text-secondary"><%= time_ago_in_words(user.approved_at) %> ago</td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

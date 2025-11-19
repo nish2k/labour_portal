@@ -1,0 +1,126 @@
+<!-- app/views/employer/work_permits/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Work Permit Applications</h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <%= link_to employer_work_permits_path(new: true), class: 'btn btn-primary' do %>
+          <i class="ti ti-plus me-1"></i>New Application
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Stats Cards -->
+    <div class="row row-cards mb-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Total Applications</div>
+            <div class="h1 mb-0"><%= @stats[:total] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Draft</div>
+            <div class="h1 mb-0 text-secondary"><%= @stats[:draft] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Pending</div>
+            <div class="h1 mb-0 text-yellow"><%= @stats[:pending] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Approved</div>
+            <div class="h1 mb-0 text-green"><%= @stats[:approved] %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Applications List -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Applications</h3>
+      </div>
+
+      <% if @work_permits.any? %>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Worker Name</th>
+                <th>Job Title</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th class="w-1"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @work_permits.each do |permit| %>
+                <tr>
+                  <td><code><%= permit.reference_number %></code></td>
+                  <td><strong><%= permit.worker_full_name %></strong></td>
+                  <td><%= permit.job_title %></td>
+                  <td>
+                    <span class="badge <%= permit.status_badge_class %>-lt">
+                      <%= permit.status_display_name %>
+                    </span>
+                  </td>
+                  <td class="text-secondary">
+                    <% if permit.submitted_at %>
+                      <%= permit.submitted_at.strftime('%b %d, %Y') %>
+                    <% else %>
+                      -
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= link_to employer_work_permit_path(permit), class: 'btn btn-sm btn-primary' do %>
+                      View
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if @work_permits.total_pages > 1 %>
+          <div class="card-footer">
+            <%= paginate @work_permits %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="empty">
+          <div class="empty-icon">
+            <i class="ti ti-file-text"></i>
+          </div>
+          <p class="empty-title">No work permit applications yet</p>
+          <p class="empty-subtitle text-secondary">
+            Create your first work permit application to get started.
+          </p>
+          <div class="empty-action">
+            <%= link_to new_employer_work_permit_path, class: 'btn btn-primary' do %>
+              <i class="ti ti-plus me-1"></i>New Application
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

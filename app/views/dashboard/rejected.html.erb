@@ -1,0 +1,44 @@
+<!-- app/views/dashboard/rejected.html.erb -->
+<div class="page-body">
+  <div class="container-xl d-flex flex-column justify-content-center" style="min-height: 60vh;">
+    <div class="empty">
+      <div class="empty-icon">
+        <i class="ti ti-circle-x" style="font-size: 5rem; color: #d63939;"></i>
+      </div>
+      <p class="empty-title">Account Rejected</p>
+      <p class="empty-subtitle text-secondary">
+        Unfortunately, your <%= @user.is_a?(Employer) ? 'employer' : 'self-employed' %> account application has been rejected by the Labour Department.
+      </p>
+      
+      <% if @rejection_reason.present? %>
+        <div class="alert alert-danger mt-3" style="max-width: 600px; margin: 0 auto;">
+          <div class="d-flex">
+            <div>
+              <i class="ti ti-alert-circle icon alert-icon"></i>
+            </div>
+            <div>
+              <h4 class="alert-title">Reason for Rejection</h4>
+              <div class="text-secondary">
+                <%= simple_format(@rejection_reason) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+      
+      <div class="empty-action mt-3">
+        <%= link_to edit_user_registration_path, class: 'btn btn-primary' do %>
+          <i class="ti ti-pencil me-1"></i>
+          Update Information & Reapply
+        <% end %>
+      </div>
+      
+      <div class="mt-3">
+        <small class="text-muted">
+          Have questions? Contact the Labour Department at 
+          <a href="mailto:labour@gov.ms">labour@gov.ms</a> or call (664) 491-2546
+        </small>
+      </div>
+    </div>
+  </div>
+</div>

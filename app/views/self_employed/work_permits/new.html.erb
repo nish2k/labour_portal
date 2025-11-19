@@ -1,0 +1,30 @@
+<!-- app/views/self_employed/work_permits/new.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to self_employed_work_permits_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back
+        <% end %>
+        <h2 class="page-title">New Work Permit Application</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="alert alert-info mb-3">
+      <h4 class="alert-title">Self-Employed Work Permit</h4>
+      <p class="mb-0">As a self-employed applicant, you're applying for a work permit to operate your own business in Montserrat. Please provide details about yourself as the worker and your business activities.</p>
+    </div>
+
+    <%= render 'shared/work_permit_form',
+               work_permit: @work_permit,
+               form_url: self_employed_work_permits_path,
+               is_employer: false,
+               is_self_employed: true,
+               submit_text: 'Save Draft',
+               cancel_url: self_employed_work_permits_path %>
+  </div>
+</div>

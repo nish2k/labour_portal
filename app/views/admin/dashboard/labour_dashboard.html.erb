@@ -1,0 +1,266 @@
+<!-- app/views/admin/dashboard/labour_dashboard.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Overview</div>
+        <h2 class="page-title">Labour Department Dashboard</h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+          <% if current_user.can_approve_employers? %>
+            <%= link_to admin_employers_path(status: 'pending'), class: 'btn btn-primary d-none d-sm-inline-block' do %>
+              <i class="ti ti-building me-1"></i>
+              Review Employers
+              <% pending_employers = Employer.where(approval_status: :pending).count %>
+              <% if pending_employers > 0 %>
+                <span class="badge bg-red text-white ms-2"><%= pending_employers %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Statistics Cards -->
+    <div class="row row-deck row-cards">
+      <!-- Work Permits Stats -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Work Permits</div>
+            </div>
+            <div class="h1 mb-3"><%= WorkPermit.count %></div>
+            <div class="d-flex mb-2">
+              <div>Submitted: <%= WorkPermit.status_submitted.count %></div>
+              <div class="ms-auto">
+                <span class="text-green d-inline-flex align-items-center lh-1">
+                  <%= WorkPermit.status_approved.count %> approved
+                </span>
+              </div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-primary" style="width: <%= WorkPermit.count > 0 ? (WorkPermit.status_approved.count.to_f / WorkPermit.count * 100).round : 0 %>%" role="progressbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Pending Review</div>
+            </div>
+            <div class="h1 mb-3 text-yellow">
+              <%= WorkPermit.status_submitted.count + WorkPermit.status_under_review.count %>
+            </div>
+            <div class="d-flex mb-2">
+              <div>Requires Action</div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-yellow" style="width: 100%" role="progressbar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Pending Collection</div>
+            </div>
+            <div class="h1 mb-3"><%= WorkPermit.pending_collection.count %></div>
+            <div class="d-flex mb-2">
+              <div>Issued permits awaiting collection</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Total Employers</div>
+            </div>
+            <div class="h1 mb-3"><%= Employer.count %></div>
+            <div class="d-flex mb-2">
+              <div>Pending: <%= Employer.where(approval_status: :pending).count %></div>
+              <div class="ms-auto">
+                <span class="text-green d-inline-flex align-items-center lh-1">
+                  <%= Employer.where(approval_status: :approved).count %> approved
+                </span>
+              </div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-cyan" style="width: <%= Employer.count > 0 ? (Employer.where(approval_status: :approved).count.to_f / Employer.count * 100).round : 0 %>%" role="progressbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="subheader">Self-Employed</div>
+            </div>
+            <div class="h1 mb-3"><%= SelfEmployed.count %></div>
+            <div class="d-flex mb-2">
+              <div>Pending: <%= SelfEmployed.where(approval_status: :pending).count %></div>
+              <div class="ms-auto">
+                <span class="text-green d-inline-flex align-items-center lh-1">
+                  <%= SelfEmployed.where(approval_status: :approved).count %> approved
+                </span>
+              </div>
+            </div>
+            <div class="progress progress-sm">
+              <div class="progress-bar bg-lime" style="width: <%= SelfEmployed.count > 0 ? (SelfEmployed.where(approval_status: :approved).count.to_f / SelfEmployed.count * 100).round : 0 %>%" role="progressbar">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row row-cards mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <%= link_to admin_work_permits_path(status: 'submitted'), class: 'btn btn-lg btn-block w-100 btn-outline-primary' do %>
+                  <i class="ti ti-file-text me-2"></i>
+                  New Applications
+                  <% if WorkPermit.status_submitted.count > 0 %>
+                    <span class="badge bg-red-lt ms-2"><%= WorkPermit.status_submitted.count %></span>
+                  <% end %>
+                <% end %>
+              </div>
+              <div class="col-md-4 mb-3">
+                <%= link_to admin_work_permits_path(status: 'under_review'), class: 'btn btn-lg btn-block w-100 btn-outline-cyan' do %>
+                  <i class="ti ti-eye me-2"></i>
+                  Under Review
+                  <% if WorkPermit.status_under_review.count > 0 %>
+                    <span class="badge bg-cyan-lt ms-2"><%= WorkPermit.status_under_review.count %></span>
+                  <% end %>
+                <% end %>
+              </div>
+              <div class="col-md-4 mb-3">
+                <%= link_to admin_work_permits_path(status: 'all_departments_approved'), class: 'btn btn-lg btn-block w-100 btn-outline-green' do %>
+                  <i class="ti ti-check me-2"></i>
+                  Ready for Final Approval
+                  <% if WorkPermit.status_all_departments_approved.count > 0 %>
+                    <span class="badge bg-green-lt ms-2"><%= WorkPermit.status_all_departments_approved.count %></span>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Work Permits -->
+    <div class="row row-cards mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Work Permit Applications</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Applicant</th>
+                  <th>Worker</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% WorkPermit.where.not(status: :draft).order(created_at: :desc).limit(10).each do |permit| %>
+                  <tr>
+                    <td><code><%= permit.reference_number %></code></td>
+                    <td><%= permit.applicant_name %></td>
+                    <td><%= permit.worker_full_name %></td>
+                    <td>
+                      <span class="badge <%= permit.status_badge_class %>-lt">
+                        <%= permit.status_display_name %>
+                      </span>
+                    </td>
+                    <td class="text-secondary">
+                      <%= permit.submitted_at ? time_ago_in_words(permit.submitted_at) + ' ago' : 'Draft' %>
+                    </td>
+                    <td>
+                      <%= link_to 'View', admin_work_permit_path(permit), class: 'btn btn-sm btn-primary' %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <%= link_to 'View All Work Permits →', admin_work_permits_path %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending User Approvals -->
+    <% if current_user.can_approve_employers? %>
+      <% pending_employers = Employer.where(approval_status: :pending).limit(5) %>
+      <% if pending_employers.any? %>
+        <div class="row row-cards mt-3">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Pending Employer Approvals</h3>
+              </div>
+              <div class="list-group list-group-flush list-group-hoverable">
+                <% pending_employers.each do |employer| %>
+                  <div class="list-group-item">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar bg-primary text-white">
+                          <%= employer.company_name[0].upcase %>
+                        </span>
+                      </div>
+                      <div class="col text-truncate">
+                        <strong><%= employer.company_name %></strong>
+                        <div class="text-secondary"><%= employer.email %></div>
+                        <div class="text-secondary small">
+                          <%= employer.industry %> • Registered <%= time_ago_in_words(employer.created_at) %> ago
+                        </div>
+                      </div>
+                      <div class="col-auto">
+                        <%= link_to 'Review', admin_employer_path(employer), class: 'btn btn-primary btn-sm' %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              <div class="card-footer">
+                <%= link_to 'View All Pending Employers →', admin_employers_path(status: 'pending') %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,2 @@
+module SelfEmployed::DashboardHelper
+end

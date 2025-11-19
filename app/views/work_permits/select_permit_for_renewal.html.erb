@@ -1,0 +1,166 @@
+<div class="page-header">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Select Permit to Renew</h2>
+        <div class="text-secondary mt-1">
+          Choose which work permit you want to renew
+        </div>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <%= link_to select_type_work_permits_path, class: "btn" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></svg>
+          Back to Type Selection
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <% if @renewable_permits.any? %>
+      <div class="row row-cards">
+        <% @renewable_permits.each do |permit| %>
+          <div class="col-md-6 col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Application #<%= permit.id %></h3>
+                <div class="card-actions">
+                  <span class="badge <%= status_badge_class(permit.status) %>">
+                    <%= permit.status.titleize %>
+                  </span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <strong>Worker:</strong><br>
+                  <%= permit.worker_full_name %>
+                </div>
+                
+                <div class="mb-3">
+                  <strong>Job Title:</strong><br>
+                  <%= permit.job_title %>
+                </div>
+                
+                <div class="mb-3">
+                  <strong>Employment Period:</strong><br>
+                  <%= permit.employment_start_date&.strftime("%b %d, %Y") %> - 
+                  <%= permit.employment_end_date&.strftime("%b %d, %Y") %>
+                </div>
+                
+                <% if permit.employment_end_date %>
+                  <div class="mb-3">
+                    <% days_until_expiry = (permit.employment_end_date - Date.today).to_i %>
+                    <% if days_until_expiry < 0 %>
+                      <span class="badge bg-red">Expired <%= days_until_expiry.abs %> days ago</span>
+                    <% elsif days_until_expiry < 30 %>
+                      <span class="badge bg-warning">Expires in <%= days_until_expiry %> days</span>
+                    <% else %>
+                      <span class="badge bg-green">Expires in <%= days_until_expiry %> days</span>
+                    <% end %>
+                  </div>
+                <% end %>
+                
+                <div class="mb-3">
+                  <strong>Current Status:</strong><br>
+                  <span class="badge <%= status_badge_class(permit.status) %>">
+                    <%= permit.status.titleize %>
+                  </span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <div class="d-grid">
+                  <%= link_to new_work_permit_path(permit_type: 'renewal', parent_permit_id: permit.id), 
+                              class: "btn btn-primary" do %>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+                      <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+                    </svg>
+                    Renew This Permit
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- No permits available for renewal -->
+      <div class="empty">
+        <div class="empty-img">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+            <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+            <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+            <path d="M9 15l2 2l4 -4" />
+          </svg>
+        </div>
+        <p class="empty-title">No Permits Available for Renewal</p>
+        <p class="empty-subtitle text-secondary">
+          You don't have any approved work permits that can be renewed at this time.
+          <br>
+          Permits must be approved and nearing expiry to be eligible for renewal.
+        </p>
+        <div class="empty-action">
+          <%= link_to select_type_work_permits_path, class: "btn btn-primary" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+              <path d="M5 12l14 0" />
+              <path d="M5 12l6 6" />
+              <path d="M5 12l6 -6" />
+            </svg>
+            Back to Type Selection
+          <% end %>
+          <%= link_to work_permits_path, class: "btn ms-2" do %>
+            View All Applications
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Information Card -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M12 8h0v0" />
+                <path d="M12 12h0v0" />
+                <path d="M12 16h0v0" />
+                <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+              </svg>
+              Renewal Eligibility
+            </h3>
+          </div>
+          <div class="card-body">
+            <h4>Which permits can be renewed?</h4>
+            <p>Only work permits that meet the following criteria are eligible for renewal:</p>
+            <ul>
+              <li><strong>Approved Status:</strong> The permit must currently be in "approved" status</li>
+              <li><strong>Not Already Renewed:</strong> The permit hasn't already been used for a renewal application</li>
+              <li><strong>Valid or Recently Expired:</strong> The permit should be nearing expiry or recently expired (typically within 90 days)</li>
+            </ul>
+            
+            <div class="alert alert-info mt-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M12 8h0v0" />
+                <path d="M12 12h0v0" />
+                <path d="M12 16h0v0" />
+                <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+              </svg>
+              <h4 class="alert-title">Pro Tip</h4>
+              <div class="text-secondary">
+                It's recommended to apply for renewal 30-60 days before your current permit expires to ensure continuous work authorization.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

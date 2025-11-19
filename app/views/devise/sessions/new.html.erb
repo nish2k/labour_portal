@@ -1,0 +1,50 @@
+<!-- app/views/devise/sessions/new.html.erb -->
+<% content_for :title, "Login - Labour Department" %>
+
+<div class="text-center mb-4">
+  <a href="/" class="navbar-brand navbar-brand-autodark">
+    <span class="avatar avatar-xl bg-primary text-white">LD</span>
+  </a>
+  <h2 class="mt-3">Labour Department Portal</h2>
+  <p class="text-secondary">Sign in to your account</p>
+</div>
+
+<div class="card card-md container-tight">
+  <div class="card-body">
+    <h2 class="h2 text-center mb-4">Login to Your Account</h2>
+    <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name), data: { turbo: false }) do |f| %>
+      <%= f.input :email, 
+                  autofocus: true, 
+                  placeholder: 'your@email.com',
+                  input_html: { autocomplete: 'email' } %>
+      <%= f.input :password,
+                  placeholder: 'Your password',
+                  input_html: { autocomplete: 'current-password' } %>
+      <%= f.input :remember_me, as: :boolean, label: 'Remember me on this device' if devise_mapping.rememberable? %>
+      <div class="form-footer">
+        <%= f.button :submit, "Sign in", class: 'btn btn-primary w-100' %>
+      </div>
+    <% end %>
+  </div>
+  <div class="hr-text">or</div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <%= link_to new_user_registration_path(type: 'employer'), class: 'btn w-100' do %>
+          <i class="ti ti-building me-2"></i>
+          Register as Employer
+        <% end %>
+      </div>
+      <div class="col">
+        <%= link_to new_user_registration_path(type: 'self_employed'), class: 'btn w-101' do %>
+          <i class="ti ti-user me-2"></i>
+          Register as Self-Employed
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center text-secondary mt-3">
+  <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+</div>

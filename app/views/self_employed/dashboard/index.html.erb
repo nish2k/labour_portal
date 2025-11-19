@@ -1,0 +1,331 @@
+<!-- app/views/self_employed/dashboard/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Welcome back</div>
+        <h2 class="page-title"><%= @self_employed.full_name %></h2>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <% if current_user.can_create_new_work_permit? %>
+          <div class="btn-list">
+            <%= link_to new_self_employed_work_permit_path, class: 'btn btn-primary d-none d-sm-inline-block' do %>
+              <i class="ti ti-plus me-1"></i>New Work Permit Application
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Statistics Cards -->
+    <div class="row row-deck row-cards">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Work Permit Status</div>
+            <div class="h2 mb-3">
+              <% if @active_permit %>
+                <span class="badge <%= @active_permit.status_badge_class %> badge-lg">
+                  <%= @active_permit.status_display_name %>
+                </span>
+              <% else %>
+                <span class="badge bg-secondary badge-lg">No Active Permit</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Total Applications</div>
+            <div class="h1 mb-3"><%= @stats[:total_work_permits] %></div>
+            <div class="text-secondary">All time</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Account Status</div>
+            <div class="h2 mb-3">
+              <span class="badge bg-green badge-lg">Approved</span>
+            </div>
+            <div class="text-secondary">Your account is active</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Business Type</div>
+            <div class="h3 mb-3"><%= @self_employed.business_type || 'Not specified' %></div>
+            <div class="text-secondary">Type of business</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Work Permit Card -->
+    <% if @active_permit %>
+      <div class="row mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Active Work Permit Application</h3>
+            </div>
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-auto">
+                  <span class="avatar avatar-xl bg-primary text-white">
+                    <i class="ti ti-file-certificate"></i>
+                  </span>
+                </div>
+                <div class="col">
+                  <h3 class="mb-1"><%= @active_permit.reference_number %></h3>
+                  <div class="text-secondary mb-2">
+                    Business: <strong><%= @active_permit.job_title %></strong>
+                  </div>
+                  <div class="mb-2">
+                    Status: 
+                    <span class="badge <%= @active_permit.status_badge_class %>">
+                      <%= @active_permit.status_display_name %>
+                    </span>
+                  </div>
+                  <div class="text-secondary small">
+                    <% if @active_permit.submitted_at %>
+                      Submitted <%= time_ago_in_words(@active_permit.submitted_at) %> ago
+                    <% else %>
+                      Created <%= time_ago_in_words(@active_permit.created_at) %> ago
+                    <% end %>
+                  </div>
+                </div>
+                <div class="col-auto">
+                  <%= link_to self_employed_work_permit_path(@active_permit), class: 'btn btn-primary' do %>
+                    <i class="ti ti-eye me-1"></i>View Details
+                  <% end %>
+                </div>
+              </div>
+
+              <!-- Progress Bar for Department Approvals -->
+              <% if @active_permit.status_pending_department_approvals? || 
+                    @active_permit.status_all_departments_approved? || 
+                    @active_permit.status_approved? %>
+                <hr class="my-3">
+                <div class="row">
+                  <div class="col-12">
+                    <h4 class="mb-2">Department Approval Progress</h4>
+                    <div class="progress progress-sm mb-2">
+                      <div class="progress-bar bg-primary" 
+                           style="width: <%= @active_permit.approval_progress_percentage %>%" 
+                           role="progressbar">
+                      </div>
+                    </div>
+                    <div class="text-secondary small mb-3">
+                      <%= @active_permit.approval_progress_percentage %>% Complete
+                    </div>
+
+                    <div class="row g-2">
+                      <% @active_permit.work_permit_approvals.in_order.each do |approval| %>
+                        <div class="col-6 col-md-3">
+                          <div class="card card-sm">
+                            <div class="card-body">
+                              <div class="row align-items-center">
+                                <div class="col-auto">
+                                  <% if approval.status_approved? %>
+                                    <span class="badge bg-green">✓</span>
+                                  <% elsif approval.status_rejected? %>
+                                    <span class="badge bg-red">✗</span>
+                                  <% else %>
+                                    <span class="badge bg-yellow">⋯</span>
+                                  <% end %>
+                                </div>
+                                <div class="col">
+                                  <div class="font-weight-medium small"><%= approval.department.name %></div>
+                                  <div class="text-secondary" style="font-size: 0.7rem;">
+                                    <%= approval.status.humanize %>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Quick Actions -->
+    <div class="row mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <% if current_user.can_create_new_work_permit? %>
+                <div class="col-md-4">
+                  <%= link_to new_self_employed_work_permit_path, class: 'card card-link card-link-pop' do %>
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="avatar bg-primary">
+                            <i class="ti ti-plus"></i>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">New Work Permit</div>
+                          <div class="text-secondary">Apply for work permit</div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <div class="col-md-4">
+                <%= link_to self_employed_work_permits_path, class: 'card card-link card-link-pop' do %>
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar bg-info">
+                          <i class="ti ti-file-text"></i>
+                        </span>
+                      </div>
+                      <div class="col">
+                        <div class="font-weight-medium">My Applications</div>
+                        <div class="text-secondary">View application history</div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="col-md-4">
+                <%= link_to edit_user_registration_path, class: 'card card-link card-link-pop' do %>
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar bg-success">
+                          <i class="ti ti-settings"></i>
+                        </span>
+                      </div>
+                      <div class="col">
+                        <div class="font-weight-medium">My Profile</div>
+                        <div class="text-secondary">Update personal information</div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Getting Started Guide (if no permits) -->
+    <% if @stats[:total_work_permits] == 0 %>
+      <div class="row row-cards mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Getting Started</h3>
+            </div>
+            <div class="card-body">
+              <h4>Welcome to the Labour Department Portal</h4>
+              <p>As a self-employed applicant, you can apply for a work permit to operate your business in Montserrat. Here's how:</p>
+              
+              <div class="steps">
+                <div class="step-item">
+                  <div class="h4 m-0">1. Create Application</div>
+                  <div class="text-secondary">Fill out the work permit application with your personal and business details</div>
+                </div>
+                <div class="step-item">
+                  <div class="h4 m-0">2. Upload Documents</div>
+                  <div class="text-secondary">Provide required documents (passport, business plan, financial statements, etc.)</div>
+                </div>
+                <div class="step-item">
+                  <div class="h4 m-0">3. Submit for Review</div>
+                  <div class="text-secondary">Submit your application to the Labour Department</div>
+                </div>
+                <div class="step-item">
+                  <div class="h4 m-0">4. Department Approvals</div>
+                  <div class="text-secondary">Wait for approvals from Immigration, Police, IRD, and Social Security</div>
+                </div>
+                <div class="step-item">
+                  <div class="h4 m-0">5. Final Approval</div>
+                  <div class="text-secondary">Receive final approval and start your business</div>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <%= link_to new_self_employed_work_permit_path, class: 'btn btn-primary' do %>
+                  <i class="ti ti-plus me-1"></i>Create Your Work Permit Application
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Profile Summary -->
+    <div class="row row-cards mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Your Profile</h3>
+            <div class="card-actions">
+              <%= link_to edit_user_registration_path, class: 'btn btn-primary btn-sm' do %>
+                <i class="ti ti-pencil me-1"></i>Edit Profile
+              <% end %>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Full Name:</dt>
+                  <dd class="col-7"><strong><%= @self_employed.full_name %></strong></dd>
+                  
+                  <dt class="col-5">Email:</dt>
+                  <dd class="col-7"><%= @self_employed.email %></dd>
+                  
+                  <dt class="col-5">Phone:</dt>
+                  <dd class="col-7"><%= @self_employed.phone %></dd>
+                </dl>
+              </div>
+              <div class="col-md-6">
+                <dl class="row">
+                  <dt class="col-5">Business Type:</dt>
+                  <dd class="col-7"><%= @self_employed.business_type || 'Not specified' %></dd>
+                  
+                  <dt class="col-5">National ID:</dt>
+                  <dd class="col-7"><%= @self_employed.national_id || 'Not provided' %></dd>
+                  
+                  <dt class="col-5">Location:</dt>
+                  <dd class="col-7"><%= @self_employed.city || 'Not specified' %></dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,151 @@
+<!-- app/views/employer/work_permits/select_permit_for_renewal.html.erb -->
+<% content_for :title, "Select Permit to Renew/Vary" %>
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Select Permit to Renew/Vary</h2>
+        <div class="text-secondary mt-1">
+          Choose which work permit you want to renew or make changes to
+        </div>
+      </div>
+      <div class="col-auto ms-auto">
+        <%= link_to select_type_employer_work_permits_path, class: 'btn' do %>
+          <i class="ti ti-arrow-left me-1"></i>
+          Back
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Guidance alert -->
+    <div class="alert alert-info mb-4">
+      <div class="d-flex">
+        <div>
+          <i class="ti ti-info-circle icon alert-icon"></i>
+        </div>
+        <div>
+          <h4 class="alert-title">Renewal vs Variation</h4>
+          <div class="text-secondary">
+            <ul class="mb-0 mt-2">
+              <li><strong>Renewal:</strong> Apply up to 6 months before your permit expires to continue with the same terms.</li>
+              <li><strong>Variation:</strong> Request changes to an active permit anytime before it expires (change employer, position, salary, or location).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if @eligible_permits.any? %>
+      <div class="row row-cards">
+        <% @eligible_permits.each do |permit| %>
+          <div class="col-md-6 col-lg-4">
+            <%= link_to new_employer_work_permit_path(permit_type: 'renewal_variation', original_permit_id: permit.id),
+                        class: 'card card-link card-link-pop h-100' do %>
+              <div class="card-status-top <%= permit.expiring_soon? ? 'bg-orange' : 'bg-green' %>"></div>
+              <div class="card-body">
+                <div class="row align-items-center mb-3">
+                  <div class="col-auto">
+                    <span class="avatar bg-blue-lt">
+                      <%= permit.worker_first_name.to_s.first %><%= permit.worker_last_name.to_s.first %>
+                    </span>
+                  </div>
+                  <div class="col">
+                    <div class="font-weight-medium"><%= permit.worker_full_name %></div>
+                    <div class="text-secondary small">
+                      <i class="ti ti-flag me-1"></i><%= permit.worker_nationality %>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="text-muted small">Permit Number</div>
+                  <span class="badge bg-blue-lt"><%= permit.permit_number %></span>
+                </div>
+
+                <div class="mb-2">
+                  <div class="text-muted small">Position</div>
+                  <div><%= permit.job_title %></div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="text-muted small">Salary</div>
+                  <div>
+                    <%= number_to_currency(permit.proposed_salary, unit: "#{permit.salary_currency} $") %> /
+                    <%= permit.salary_period %>
+                  </div>
+                </div>
+
+                <!-- Available actions (renewal / variation badges) -->
+                <div class="mb-2">
+                  <div class="text-muted small">Available Actions</div>
+                  <div>
+                    <% if permit.respond_to?(:renewable?) && permit.renewable? %>
+                      <span class="badge bg-green me-1">Renewal</span>
+                    <% end %>
+                    <% if permit.respond_to?(:variable?) && permit.variable? %>
+                      <span class="badge bg-cyan">Variation</span>
+                    <% end %>
+                  </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="row">
+                  <div class="col-6">
+                    <div class="text-muted small">Issued</div>
+                    <div class="small"><%= permit.issued_at&.strftime('%b %d, %Y') || 'N/A' %></div>
+                  </div>
+                  <div class="col-6">
+                    <div class="text-muted small">Expires</div>
+                    <div class="small">
+                      <% if permit.expires_at.present? %>
+                        <%= permit.expires_at.strftime('%b %d, %Y') %>
+                        <% if permit.expiring_soon? %>
+                          <br>
+                          <span class="badge bg-orange mt-1">
+                            <%= permit.days_until_expiry %> days left
+                          </span>
+                        <% end %>
+                      <% else %>
+                        N/A
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-footer bg-light">
+                <div class="text-center text-primary">
+                  <i class="ti ti-arrow-right me-2"></i>
+                  Click to Renew/Vary This Permit
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty">
+        <div class="empty-icon">
+          <i class="ti ti-file-x"></i>
+        </div>
+        <p class="empty-title">No Permits Available for Renewal</p>
+        <p class="empty-subtitle text-secondary">
+          You don't have any approved permits that are eligible for renewal at this time.
+          Permits can be renewed up to 6 months before they expire.
+        </p>
+        <div class="empty-action">
+          <%= link_to select_type_employer_work_permits_path, class: 'btn btn-primary' do %>
+            <i class="ti ti-plus me-2"></i>
+            Apply for New Permit
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<!-- app/views/admin/self_employeds/edit.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_self_employed_path(@self_employed), class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back
+        <% end %>
+        <div class="page-pretitle">Edit</div>
+        <h2 class="page-title"><%= @self_employed.full_name %></h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Edit Self-Employed Information</h3>
+          </div>
+          <div class="card-body">
+            <%= simple_form_for @self_employed, url: admin_self_employed_path(@self_employed), method: :patch do |f| %>
+              <%= f.error_notification %>
+
+              <h3 class="card-title mt-4">Personal Details</h3>
+              
+              <%= f.input :full_name, required: true %>
+              <%= f.input :national_id, label: 'National ID' %>
+              <%= f.input :business_type %>
+              <%= f.input :business_description, as: :text, input_html: { rows: 4 } %>
+
+              <h3 class="card-title mt-4">Contact Information</h3>
+              
+              <%= f.input :email, required: true %>
+              <%= f.input :phone, required: true %>
+
+              <h3 class="card-title mt-4">Address</h3>
+              
+              <%= f.input :street_address %>
+              <%= f.input :city %>
+              <%= f.input :postal_code %>
+              <%= f.input :country %>
+
+              <div class="form-footer">
+                <%= f.button :submit, 'Save Changes', class: 'btn btn-primary' %>
+                <%= link_to 'Cancel', admin_self_employed_path(@self_employed), class: 'btn btn-link' %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

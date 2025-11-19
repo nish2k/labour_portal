@@ -1,0 +1,28 @@
+<div class="page-header">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">New Work Permit Application</h2>
+        <div class="text-secondary mt-1">
+          <%= @work_permit.permit_type.titleize %> Permit
+        </div>
+      </div>
+      <div class="col-auto ms-auto d-print-none">
+        <%= link_to work_permits_path, class: "btn" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></svg>
+          Cancel
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <%= render 'shared/work_permit_form',
+               work_permit: @work_permit,
+               form_url: work_permits_path,
+               submit_text: 'Save Application',
+               cancel_url: work_permits_path %>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+<!-- app/views/admin/departments/show.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <%= link_to admin_departments_path, class: 'btn btn-link ps-0' do %>
+          <i class="ti ti-arrow-left"></i> Back to Departments
+        <% end %>
+        <div class="page-pretitle">Department</div>
+        <h2 class="page-title"><%= @department.name %></h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <div class="row row-cards">
+      <!-- Department Info -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Department Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Department Code</label>
+              <div><code><%= @department.code %></code></div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <div>
+                <% if @department.status_active? %>
+                  <span class="badge bg-green">Active</span>
+                <% else %>
+                  <span class="badge bg-secondary">Inactive</span>
+                <% end %>
+              </div>
+            </div>
+            
+            <% if @department.description.present? %>
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <div class="text-secondary"><%= @department.description %></div>
+              </div>
+            <% end %>
+            
+            <% if @department.contact_email.present? %>
+              <div class="mb-3">
+                <label class="form-label">Contact Email</label>
+                <div><%= mail_to @department.contact_email %></div>
+              </div>
+            <% end %>
+            
+            <% if @department.contact_phone.present? %>
+              <div class="mb-3">
+                <label class="form-label">Contact Phone</label>
+                <div><%= @department.contact_phone %></div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="card-title">Statistics</h3>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="text-secondary mb-1">Total Admin Users</div>
+              <div class="h2 mb-0"><%= @department.admin_count %></div>
+            </div>
+            <hr>
+            <div class="mb-3">
+              <div class="text-secondary mb-1">Active Users</div>
+              <div class="h2 mb-0 text-green"><%= @department.active_admin_count %></div>
+            </div>
+            <hr>
+            <div>
+              <div class="text-secondary mb-1">Suspended Users</div>
+              <div class="h2 mb-0 text-orange">
+                <%= @department.admins.where(status: :suspended).count %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Users -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Admin Users</h3>
+            <% if current_user.role_super_admin? || current_user.role_labour_admin? %>
+              <div class="card-actions">
+                <%= link_to new_admin_admin_path(department_id: @department.id, return_to_department: true), class: 'btn btn-primary btn-sm' do %>
+                  <i class="ti ti-plus me-1"></i>Add Admin User
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+          <% if @admins.any? %>
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Active</th>
+                    <th class="w-1"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @admins.each do |admin| %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span class="avatar avatar-sm bg-primary text-white me-2">
+                            <%= admin.full_name[0].upcase %>
+                          </span>
+                          <div>
+                            <div><strong><%= admin.full_name %></strong></div>
+                            <div class="small text-secondary"><%= admin.email %></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge bg-azure-lt"><%= admin.role_name %></span>
+                      </td>
+                      <td>
+                        <% case admin.status %>
+                        <% when 'active' %>
+                          <span class="badge bg-green">Active</span>
+                        <% when 'suspended' %>
+                          <span class="badge bg-orange">Suspended</span>
+                        <% when 'inactive' %>
+                          <span class="badge bg-secondary">Inactive</span>
+                        <% end %>
+                      </td>
+                      <td class="text-secondary">
+                        <% if admin.last_sign_in_at.present? %>
+                          <%= time_ago_in_words(admin.last_sign_in_at) %> ago
+                        <% else %>
+                          Never
+                        <% end %>
+                      </td>
+                      <td>
+                        <%= link_to admin_admin_path(admin), class: 'btn btn-sm btn-primary' do %>
+                          <i class="ti ti-eye"></i> View
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="empty">
+              <div class="empty-icon">
+                <i class="ti ti-users"></i>
+              </div>
+              <p class="empty-title">No admin users</p>
+              <p class="empty-subtitle text-secondary">
+                This department doesn't have any admin users yet.
+              </p>
+              <% if current_user.role_super_admin? || current_user.role_labour_admin? %>
+                <div class="empty-action">
+                  <%= link_to new_admin_admin_path(department_id: @department.id, return_to_department: true), class: 'btn btn-primary' do %>
+                    <i class="ti ti-plus me-1"></i>Add Admin User
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<!-- app/views/shared/_header.html.erb -->
+<header class="navbar navbar-expand-md d-print-none">
+  <div class="container-xl">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="navbar-nav flex-row order-md-last">
+      <!-- Notifications -->
+      <div class="nav-item dropdown d-none d-md-flex me-3">
+        <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Show notifications">
+          <i class="ti ti-bell"></i>
+          <% if current_user.is_a?(Admin) && (Employer.pending.count + SelfEmployed.pending.count) > 0 %>
+            <span class="badge bg-red"></span>
+          <% end %>
+        </a>
+        <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Notifications</h3>
+            </div>
+            <div class="list-group list-group-flush list-group-hoverable">
+              <% if current_user.is_a?(Admin) %>
+                <% if Employer.pending.count > 0 %>
+                  <%= link_to admin_employers_path(status: 'pending'), class: 'list-group-item' do %>
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="status-dot status-dot-animated bg-yellow d-block"></span>
+                      </div>
+                      <div class="col text-truncate">
+                        <strong><%= Employer.pending.count %></strong> employer<%= 's' if Employer.pending.count > 1 %> pending approval
+                      </div>
+                    </div>
+                  <% end %>
+                <% end %>
+                <% if SelfEmployed.pending.count > 0 %>
+                  <%= link_to admin_self_employeds_path(status: 'pending'), class: 'list-group-item' do %>
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="status-dot status-dot-animated bg-yellow d-block"></span>
+                      </div>
+                      <div class="col text-truncate">
+                        <strong><%= SelfEmployed.pending.count %></strong> self-employed pending approval
+                      </div>
+                    </div>
+                  <% end %>
+                <% end %>
+                <% if Employer.pending.count == 0 && SelfEmployed.pending.count == 0 %>
+                  <div class="list-group-item">
+                    <div class="text-secondary">No new notifications</div>
+                  </div>
+                <% end %>
+              <% else %>
+                <div class="list-group-item">
+                  <div class="text-secondary">No new notifications</div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Dropdown -->
+      <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+          <span class="avatar avatar-sm bg-primary text-white">
+            <%= current_user.display_name[0].upcase %>
+          </span>
+          <div class="d-none d-xl-block ps-2">
+            <div><%= current_user.display_name %></div>
+            <div class="mt-1 small text-secondary">
+              <% if current_user.is_a?(Admin) %>
+                <%= current_user.role_name %>
+              <% elsif current_user.is_a?(Employer) %>
+                Employer
+              <% elsif current_user.is_a?(SelfEmployed) %>
+                Self-Employed
+              <% end %>
+            </div>
+          </div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+          <% if current_user.needs_approval? %>
+            <div class="dropdown-item">
+              Status: 
+              <% case current_user.approval_status %>
+              <% when 'pending' %>
+                <span class="badge bg-yellow-lt">Pending</span>
+              <% when 'approved' %>
+                <span class="badge bg-green-lt">Approved</span>
+              <% when 'rejected' %>
+                <span class="badge bg-red-lt">Rejected</span>
+              <% end %>
+            </div>
+            <div class="dropdown-divider"></div>
+          <% end %>
+          <%= link_to edit_user_registration_path, class: 'dropdown-item' do %>
+            <i class="ti ti-settings me-2"></i>Account Settings
+          <% end %>
+          <div class="dropdown-divider"></div>
+          <%= button_to destroy_user_session_path, method: :delete, class: 'dropdown-item', data: { turbo: false } do %>
+            <i class="ti ti-logout me-2"></i>Logout
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

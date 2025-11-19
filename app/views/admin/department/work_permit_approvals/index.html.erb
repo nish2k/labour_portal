@@ -1,0 +1,153 @@
+<!-- app/views/admin/department/work_permit_approvals/index.html.erb -->
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle"><%= current_user.department_name %></div>
+        <h2 class="page-title">Work Permit Approvals</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container-xl">
+    <!-- Statistics Cards -->
+    <div class="row row-cards mb-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Total Assigned</div>
+            <div class="h1 mb-0"><%= @stats[:total] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Pending Review</div>
+            <div class="h1 mb-0 text-yellow"><%= @stats[:pending] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Approved</div>
+            <div class="h1 mb-0 text-green"><%= @stats[:approved] %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="subheader">Rejected</div>
+            <div class="h1 mb-0 text-red"><%= @stats[:rejected] %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <%= form_with url: admin_department_work_permit_approvals_path, method: :get, class: 'row g-2' do |f| %>
+          <div class="col-md-4">
+            <%= f.select :status, 
+                        options_for_select([
+                          ['All Statuses', ''],
+                          ['Pending', 'pending'],
+                          ['Approved', 'approved'],
+                          ['Rejected', 'rejected']
+                        ], params[:status]),
+                        {},
+                        class: 'form-select' %>
+          </div>
+          <div class="col-md-2">
+            <%= f.submit 'Filter', class: 'btn btn-primary' %>
+            <%= link_to 'Reset', admin_department_work_permit_approvals_path, class: 'btn btn-link' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Approvals Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Applications Requiring Your Review</h3>
+      </div>
+
+      <% if @work_permit_approvals.any? %>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Applicant</th>
+                <th>Worker</th>
+                <th>Job Title</th>
+                <th>Status</th>
+                <th>Received</th>
+                <th class="w-1"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @work_permit_approvals.each do |approval| %>
+                <% permit = approval.work_permit %>
+                <tr>
+                  <td>
+                    <code><%= permit.reference_number %></code>
+                  </td>
+                  <td>
+                    <div><strong><%= permit.applicant_name %></strong></div>
+                    <div class="text-secondary small">
+                      <%= permit.applicant_type == 'Employer' ? 'Employer' : 'Self-Employed' %>
+                    </div>
+                  </td>
+                  <td>
+                    <strong><%= permit.worker_full_name %></strong>
+                  </td>
+                  <td><%= permit.job_title %></td>
+                  <td>
+                    <span class="badge <%= approval.status_badge_class %>-lt">
+                      <%= approval.status.humanize %>
+                    </span>
+                  </td>
+                  <td class="text-secondary">
+                    <%= approval.created_at.strftime('%b %d, %Y') %>
+                  </td>
+                  <td>
+                    <%= link_to admin_department_work_permit_approval_path(approval), 
+                                class: 'btn btn-sm btn-primary' do %>
+                      <i class="ti ti-eye"></i> Review
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if @work_permit_approvals.total_pages > 1 %>
+          <div class="card-footer">
+            <%= paginate @work_permit_approvals %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="empty">
+          <div class="empty-icon">
+            <i class="ti ti-file-check"></i>
+          </div>
+          <p class="empty-title">No applications to review</p>
+          <p class="empty-subtitle text-secondary">
+            <% if params[:status].present? %>
+              Try adjusting your filters.
+            <% else %>
+              You don't have any pending work permit applications at the moment.
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
